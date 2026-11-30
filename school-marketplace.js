@@ -43,7 +43,7 @@
     return article;
   }
 
-  window.colegioLibreSchoolMarketplace = function ({header, demo, preview, school, catalogTitle, load}) {
+  window.colegioLibreSchoolMarketplace = function ({header, demo, preview, school, schoolCode, portalCode, catalogTitle, load}) {
     const place = node('section','school-marketplace');
     place.id = 'publicaciones';
     place.setAttribute('aria-labelledby','school-market-title');
@@ -78,7 +78,7 @@
     next.type = 'button';
     next.hidden = true;
     heading.append(title,sort);
-    const request = node('a','button secondary','¿Lo necesitás? Pedilo en tu colegio');
+    const request = node('a','button wanted-alert-link','Avisame cuando aparezca');
     request.hidden = true;
     if (!demo && !preview) {
       const requests = node('a','button secondary','Ver pedidos de mi colegio');
@@ -130,7 +130,7 @@
         for (const item of result.products) grid.append(card(item,school,demo));
         status.textContent = grid.children.length ? '' :
           (category || query ? 'No encontramos publicaciones para esta búsqueda.' : 'Todavía no hay publicaciones disponibles en tu colegio.');
-        request.href = '/busco?' + new URLSearchParams({scope:'school', title:query, category}) + '#crear-pedido';
+        request.href = '/busco?' + new URLSearchParams({scope:'school', school:schoolCode, portal:portalCode, title:query || category, category}) + '#crear-pedido';
         request.hidden = grid.children.length > 0;
         next.hidden = !result.more;
       } catch (_) {

@@ -109,7 +109,13 @@
       const total = Number(count ?? data.length);
       $('#count').textContent = `${total} ${total === 1 ? 'resultado' : 'resultados'}`;
       $('#empty').hidden = total > 0;
-      if (!total) $('#ask-school').href = '/busco?' + new URLSearchParams({scope:'school', title:state.q, category:state.category}) + '#crear-pedido';
+      if (!total) {
+        const draft = new URLSearchParams({title:state.q || state.type || state.category, category:state.category});
+        if (zone) draft.set('scope','zone');
+        if (state.price) draft.set('max_price',state.price);
+        if (state.size && state.category === 'Uniformes') draft.set('size',state.size);
+        $('#ask-school').href = '/busco?' + draft + '#crear-pedido';
+      }
       $('#load-more').hidden = (page + 1) * pageSize >= total;
     } catch (_) {
       if (request !== controller) return;

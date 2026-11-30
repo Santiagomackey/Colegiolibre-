@@ -36,6 +36,10 @@
 <link rel="stylesheet" href="/chrome-theme.css?v=20261109-nav-language">
 <link rel="stylesheet" href="/site-header.css?v=app-footer-1">
 <link rel="stylesheet" href="/marketplace-layout.css?v=2">
+<style>
+a#ask-school,.school-marketplace a.wanted-alert-link {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:0;border-radius:10px;background:#ffca45;color:#38251f;font-weight:700;text-decoration:none}
+.school-marketplace a.wanted-alert-link[hidden] {display:none}
+</style>
 </head>
   <body class="school-community-body">
 <header class="cl-site-header" data-no-translate>
@@ -203,7 +207,7 @@
           <button type="button" class="btn btn-secondary" id="school-retry-products">Volver a intentar</button>
         </div>
         <div class="school-empty-state" id="school-empty-state" hidden>
-          Este colegio todavía no tiene publicaciones activas para este filtro. <a class="btn btn-secondary" id="ask-school" href="/busco?scope=school#crear-pedido">¿Lo necesitás? Pedilo en tu colegio</a>
+          Este colegio todavía no tiene publicaciones activas para este filtro. <a class="btn btn-secondary" id="ask-school" href="/busco?scope=school#crear-pedido">Avisame cuando aparezca</a>
         </div>
       </section>
 
@@ -240,7 +244,7 @@
     <script src="/supabase.js?v=20261110-recovery31"></script>
 <script src="/telemetry.js?v=20261109-release25"></script>
     <script src="/school-private-link.js?v=5"></script>
-    <script src="/colegio.js?v=school-materials-1"></script>
+    <script src="/colegio.js?v=pedido-desde-busqueda-1"></script>
     <script src="/native-bridge.js?v=20261111-more42"></script>
     <script src="/notifications.js?v=20261109-transfer27"></script>
     <script src="/mobile-ui.js?v=20261111-more42"></script>

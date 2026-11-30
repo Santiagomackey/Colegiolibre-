@@ -95,7 +95,7 @@
     document.getElementById("request-category").textContent = [category, category === "Uniformes" && fields.size.value ? "Talle " + fields.size.value : ""].filter(Boolean).join(" · ");
     document.getElementById("request-art").textContent = ({ Libros:"📚", Uniformes:"👕", Mochilas:"🎒", Cuadernos:"📒", Útiles:"✏️", Apuntes:"📄", Tecnología:"💻" })[category] || "◇";
     document.getElementById("request-budget").textContent = min && max ? format(min) + " – " + format(max) : min ? "Desde " + format(min) : max ? "Hasta " + format(max) : "Sin límite de precio";
-    document.getElementById("request-area").textContent = ({school:"Mi colegio",zone:"Mi zona",both:"Mi colegio y mi zona"})[fields.scope.value] || "";
+    document.getElementById("request-area").textContent = ({school:profile?.school_name || "Mi colegio",zone:"Mi zona",both:(profile?.school_name || "Mi colegio") + " y mi zona"})[fields.scope.value] || "";
   }
 
   function clearReview() {
@@ -282,6 +282,13 @@
     if (!user) { window.location.href = "/login?next=" + encodeURIComponent("/busco" + location.search + "#crear-pedido"); return; }
     const data = new FormData(form);
     const scope = String(data.get("scope"));
+    const source = new URLSearchParams(location.search);
+    const schools = [source.get("school"),source.get("portal")].filter(Boolean).map(code => code.toUpperCase());
+    if (scope !== "zone" && schools.length && !schools.includes(String(profile?.school_code || "").toUpperCase())) {
+      status.dataset.state = "error";
+      status.textContent = "Este pedido viene de otro colegio. Revisá el colegio de tu perfil o elegí Mi zona.";
+      return;
+    }
     const title = String(data.get("title") || "").trim();
     if(title.length<3 || title.length>600){status.dataset.state='error';status.textContent=translate('Escribí al menos 3 letras para tu búsqueda.');return;}
     const parsed = splitMaterials(title);

@@ -132,7 +132,7 @@
     }
     if (cover || hasIntro) host.append(hero);
     const market = window.colegioLibreSchoolMarketplace({
-      header,demo,preview:editing,school:name,catalogTitle:content.catalogTitle,load:params => api(undefined,false,{...params,catalog:'1'})
+      header,demo,preview:editing,school:name,schoolCode:portal.school.code,portalCode:code,catalogTitle:content.catalogTitle,load:params => api(undefined,false,{...params,catalog:'1'})
     });
     if (content.sectionOrder !== 'community') host.append(market.place);
 
