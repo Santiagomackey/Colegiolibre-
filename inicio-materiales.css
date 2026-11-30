@@ -230,9 +230,28 @@ html[data-native-app] .materials-footer { display: none; }
   .school-bubble svg {width:16px;height:16px}
   .materials-hero h1 {font-size:clamp(1.65rem,6vw,2.15rem)}
   .materials-hero p {margin:8px 0 16px}
-  .materials-panels {margin-top:22px;gap:12px}
-  .materials-card,.materials-sell {padding:16px;border-radius:16px}
-  .school-plan-banner {margin-top:14px;background:var(--sky)}
+  .materials-panels {margin-top:28px;gap:0}
+  .materials-card {
+    padding:18px 2px 8px;
+    border:0;
+    border-top:1px solid var(--border);
+    border-radius:0;
+    background:transparent;
+  }
+  .materials-card h2 {margin-bottom:6px}
+  .materials-card .materials-link {margin-top:2px;font-size:.92rem}
+  .materials-request > button {background:transparent;text-align:start}
+  .materials-request > button[aria-pressed="true"] {background:var(--sky)}
+  .materials-card--requests .materials-row {padding-inline:0;background:transparent;border-radius:0}
+  .materials-sell {margin-top:14px;padding:16px;border:0;border-radius:15px}
+  .school-plan-banner {
+    margin:24px 0 0;padding:0;gap:6px 10px;border:0;border-radius:0;
+    background:transparent;align-items:start;max-width:none;
+  }
+  .school-plan-banner > svg {background:transparent;color:#79584b}
+  .school-plan-action {grid-column:2;justify-content:flex-start;flex-wrap:wrap;gap:4px 14px}
+  .school-plan-action a {padding:0;background:transparent;text-decoration:underline;text-underline-offset:.2em}
+
   .materials-footer {display:none}
   html body .cl-site-header .cl-site-top {grid-template-columns:auto minmax(0,1fr)}
   html body .cl-site-header .cl-site-actions > .cl-site-desktop-action {
