@@ -123,6 +123,14 @@
   }
 
   Promise.resolve().then(() => api.getCurrentUser()).then(user => {
+    if (user) void client.from("school_admins").select("school_code").eq("user_id",user.id).eq("is_active",true).then(({data}) => {
+      const panel = document.getElementById("school-panel");
+      for (const {school_code} of data || []) {
+        const link = element("a", "Personalizar colegio · " + school_code, "materials-link");
+        link.href = "/portal-colegio?" + new URLSearchParams({code:school_code,edit:"1"});
+        panel.append(link);
+      }
+    });
     if (user) void loadSchool().catch(() => {});
     return loadRequests(user);
   }).catch(() => { list.textContent = "No pudimos cargar tu lista."; });

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./instituciones-admin.css?v=20261109-release25">
+  <link rel="stylesheet" href="./instituciones-admin.css?v=roles-1">
   <link rel="stylesheet" href="/global-search.css?v=20261109-release25">
 <link rel="stylesheet" href="./opening.css?v=20261109-release25" />
 <link rel="stylesheet" href="/ui-consistency.css?v=20261109-release25">
@@ -33,6 +33,15 @@
     </section>
 
     <section class="ia-layout" id="admin-content" hidden>
+      <section class="ia-card role-panel">
+        <h2>Administradores de colegio</h2>
+        <p>Elegí un portal activo y asigná una cuenta registrada para que pueda personalizarlo.</p>
+        <label>Colegio <select id="role-school"></select></label>
+        <form id="role-form"><label>Correo confirmado de la cuenta <input type="email" name="email" required maxlength="254"></label>
+          <button type="submit">Asignar administrador</button></form>
+        <ul id="role-list" aria-label="Administradores asignados"></ul>
+        <p role="status" id="role-status"></p>
+      </section>
       <section class="ia-card ia-request-card">
         <header><span>BOT DE ALTAS</span><h2>Solicitudes pendientes</h2></header>
         <p class="ia-intro">El colegio completa el formulario; el bot valida el registro oficial, prepara el código y espera tu aprobación.</p>
@@ -56,7 +65,7 @@
 
   <script src="./vendor/supabase.js?v=20261109-release25"></script>
   <script src="./supabase.js?v=20261110-recovery31"></script>
-  <script src="./instituciones-admin.js?v=20261109-release25"></script>
+  <script src="./instituciones-admin.js?v=roles-1"></script>
   <script src="/global-search.js?v=20261109-release25"></script>
 </body>
 </html>

@@ -10,6 +10,47 @@
   var requestStatus = document.getElementById("request-status");
   var activeCount = document.getElementById("active-count");
 
+  const selector = document.getElementById("role-school");
+  const roles = document.getElementById("role-list");
+  const roleStatus = document.getElementById("role-status");
+  const form = document.getElementById("role-form");
+  selector.addEventListener("change", () => manageRoles("list"));
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    void manageRoles("grant", {p_email:form.elements.email.value.trim()});
+  });
+
+  async function manageRoles(action, args = {}) {
+    const school = selector.value;
+    if (!school) return;
+    roles.replaceChildren();
+    selector.disabled = form.querySelector("button").disabled = true;
+    roleStatus.textContent = "Consultando permisos…";
+    try {
+      const {data,error} = await client.rpc("manage_school_administrators", {p_school:school,p_action:action,...args});
+      if (error) throw error;
+      for (const account of data) {
+        const row = document.createElement("li");
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Quitar permiso";
+        remove.onclick = () => {
+          if (window.confirm("¿Quitar a " + account.email + " el permiso de administrar este colegio?")) {
+            void manageRoles("revoke", {p_user:account.account_id});
+          }
+        };
+        row.append(document.createTextNode(account.email), remove);
+        roles.append(row);
+      }
+      if (action === "grant") form.reset();
+      roleStatus.textContent = action === "grant" ? "Permiso asignado." : action === "revoke" ? "Permiso quitado." : data.length ? "" : "Todavía no hay administradores asignados.";
+    } catch (error) {
+      roleStatus.textContent = error.message || "No se pudieron consultar los permisos.";
+    } finally {
+      selector.disabled = form.querySelector("button").disabled = false;
+    }
+  }
+
   init();
 
   async function init() {
@@ -81,12 +122,21 @@
   async function renderSchools() {
     var result = await client
       .from("schools")
-      .select("*")
+      .select("*").eq("portal_enabled",true).eq("membership_status","active")
       .order("name", { ascending: true });
     var schools = result.data || [];
     var active = schools.filter(function (school) {
       return school.portal_enabled && school.membership_status === "active";
     });
+    const selected = selector.value;
+    selector.replaceChildren(...active.map(school => new Option((school.display_name || school.name) + " · " + (school.community_code || school.code), school.id)));
+    if (active.some(school => school.id === selected)) selector.value = selected;
+    form.hidden = selector.disabled = !active.length;
+    if (active.length) await manageRoles("list");
+    else {
+      roles.replaceChildren();
+      roleStatus.textContent = result.error ? "No se pudieron cargar los colegios." : "Todavía no hay portales activos.";
+    }
     activeCount.textContent = String(active.length);
     list.replaceChildren();
 

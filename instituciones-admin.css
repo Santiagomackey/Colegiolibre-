@@ -11,3 +11,13 @@
 .ia-list{display:grid;gap:10px}.ia-school{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:13px}.ia-school__mark{width:42px;height:42px;display:grid;place-items:center;border-radius:11px;color:#fff;font-weight:900}.ia-school strong,.ia-school small{display:block}.ia-school small{margin-top:4px;color:var(--muted);font-size:9px}.ia-school a{padding:8px 10px;border-radius:9px;color:var(--navy);background:#e9f4f7;font-size:9px;font-weight:850;text-decoration:none}
 .ia-blocked{margin-top:24px;padding:36px;border:1px solid var(--line);border-radius:20px;background:#fff;text-align:center}.ia-blocked p{color:var(--muted)}@media(max-width:800px){.ia-layout{grid-template-columns:1fr}.ia-hero{align-items:flex-start;flex-direction:column}.ia-two,.ia-three{grid-template-columns:1fr}}
 .ia-intro{margin:-10px 0 16px;color:var(--muted);font-size:11px;line-height:1.6}.ia-share{display:inline-flex;margin-bottom:18px;padding:9px 12px;border-radius:9px;color:var(--navy);background:#e9f4f7;font-size:10px;font-weight:850;text-decoration:none}.ia-request-list{margin-top:4px}.ia-request{display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:13px}.ia-request strong,.ia-request small,.ia-request em{display:block}.ia-request small,.ia-request em{margin-top:5px;color:var(--muted);font-size:9px}.ia-request em{font-style:normal}.ia-request>div{display:flex;gap:8px}.ia-request button{min-height:34px;padding:0 11px;border:0;border-radius:8px;color:#fff;background:#23783b;font:800 9px Inter;cursor:pointer}.ia-request button[data-action=reject]{background:#a64040}
+
+[hidden] { display:none !important; }
+.role-panel { grid-column:1/-1; }
+.role-panel label { display:grid; gap:5px; font-weight:650; }
+.role-panel select,.role-panel input,.role-panel button { padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:white; font:inherit; max-width:100%; }
+.role-panel form,.role-panel li { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin-top:12px; }
+.role-panel button { cursor:pointer; }
+.role-panel form button { background:var(--yellow); }
+.role-panel ul { padding:0; }
+.role-panel li { align-items:center; overflow-wrap:anywhere; }
