@@ -1,3 +1,4 @@
+import { courseMaterials } from '../server/course-materials.js';
 import { active, cleanContent, contentLimits, config, paidSubscription, portalDefaults, rest, schoolAccess, schoolCodes, schoolFor, schoolPortalPath, select, send, userFor } from '../server/school-portal.js';
 
 export default async function handler(req, res) {
@@ -33,7 +34,7 @@ export default async function handler(req, res) {
     if (!manager && !member) return send(res, 403, { error: 'El portal está reservado para miembros verificados o autorizados por este colegio.' });
     const subscription = await paidSubscription(cfg, school);
     if (!active(subscription)) return send(res, 403, { error: 'El colegio todavía no tiene un período pago vigente.' });
-    if (req.method === 'POST') {
+    if (req.method === 'POST' && req.query?.materials !== '1') {
       if (!manager) return send(res, 403, { error: 'Solo la administración del colegio puede guardar cambios.' });
       const { revision, content, publish, memberAction } = req.body || {};
       if (req.body?.review) {
@@ -73,6 +74,7 @@ export default async function handler(req, res) {
     if (!manager && portal?.published?.membershipMode === 'verified' && !verified) {
       return send(res, 403, { error: 'Verificá tu pertenencia a este colegio para entrar.' });
     }
+    if (req.query?.materials === '1') return await courseMaterials(req,res,cfg,school,user,manager,verified);
     if (req.query?.catalog === '1') {
       const page = Number(req.query.page || 0);
       const category = String(req.query.category || '');

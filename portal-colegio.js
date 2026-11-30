@@ -97,6 +97,7 @@
     const contact = /^[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(content.contact || '');
     const sections = [
       ['publicaciones','Catálogo',true],
+      ['materiales','Materiales por curso',!editing && !demo],
       ['comunicados','Comunicados',content.announcements?.length],
       ['recursos','Recursos',content.resources?.length],
       ['contacto','Contacto',contact]
@@ -167,6 +168,7 @@
     }
     if (grid.childElementCount) host.append(grid);
     if (content.sectionOrder === 'community') host.append(market.place);
+    if (!editing && !demo) host.append(window.courseMaterialList(api,portal.manager));
     market.start();
 
     const footer = element('footer','','school-footer');
@@ -540,7 +542,7 @@
         return;
       }
       setMode(canEdit);
-      if (/^#(?:inicio|publicaciones|comunicados|recursos|contacto)$/.test(location.hash)) $(location.hash)?.scrollIntoView();
+      if (/^#(?:inicio|publicaciones|materiales|comunicados|recursos|contacto)$/.test(location.hash)) $(location.hash)?.scrollIntoView();
     } catch (error) {
       if (current !== boot) return;
       status.textContent = error.message;

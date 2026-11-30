@@ -1,0 +1,12 @@
+.course-materials {margin:1rem auto;padding:clamp(1rem,3vw,2rem);max-width:72rem;box-sizing:border-box}
+.course-materials label,.course-materials form {display:grid;gap:.4rem}
+.course-materials [hidden]{display:none}
+.course-materials select,.course-materials input {padding:.65rem;border:1px solid #d7d1c9;border-radius:.6rem;font:inherit;max-width:100%;box-sizing:border-box}
+.course-materials form {max-width:28rem;gap:.8rem;margin-top:.8rem}
+.course-materials article {border-top:1px solid #e6ded5;padding:.85rem 0}
+.course-materials h3,.course-materials article p {margin:.25rem 0}
+.course-materials .material-actions {display:flex;align-items:baseline;flex-wrap:wrap;gap:.6rem;margin-top:.6rem}
+.course-materials summary {cursor:pointer;font-weight:600;padding:.6rem 0}
+.course-materials details a {display:block;padding:.35rem 0}
+.course-materials [aria-pressed=true] {background:#e3efde;color:#194420}
+.course-materials [role=status]:empty {display:none}
