@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./instituciones-admin.css?v=roles-1">
+  <link rel="stylesheet" href="./instituciones-admin.css?v=school-review-1">
   <link rel="stylesheet" href="/global-search.css?v=20261109-release25">
 <link rel="stylesheet" href="./opening.css?v=20261109-release25" />
 <link rel="stylesheet" href="/ui-consistency.css?v=20261109-release25">
@@ -27,8 +27,8 @@
     <section class="ia-hero">
       <div>
         <span class="ia-kicker">ColeGo INSTITUCIONES</span>
-        <h1>Un colegio nuevo, sin copiar una sola página.</h1>
-        <p>El bot prepara cada alta y vos decidís qué instituciones se activan.</p>
+        <h1>Administración de colegios</h1>
+        <p>Revisá a los representantes y gestioná los permisos de cada colegio.</p>
       </div>
       <div class="ia-metric"><strong id="active-count">0</strong><span>portales activos</span></div>
     </section>
@@ -44,16 +44,16 @@
         <p role="status" id="role-status"></p>
       </section>
       <section class="ia-card ia-request-card">
-        <header><span>BOT DE ALTAS</span><h2>Solicitudes pendientes</h2></header>
-        <p class="ia-intro">El colegio completa el formulario; el bot valida el registro oficial, prepara el código y espera tu aprobación.</p>
-        <a class="ia-share" href="/instituciones" target="_blank" rel="noopener">Abrir formulario para colegios ↗</a>
+        <header><span>ALTAS INSTITUCIONALES</span><h2>Solicitudes pendientes</h2></header>
+        <p class="ia-intro">Contrastá el CUE con el registro del colegio y confirmá el nombre y el cargo con la institución antes de aprobar el pago.</p>
+        <a class="ia-share" href="/solicitar-portal" target="_blank" rel="noopener">Abrir formulario para colegios ↗</a>
         <div class="ia-list ia-request-list" id="requests-list"></div>
         <p class="ia-status" id="request-status" role="status"></p>
       </section>
 
       <section class="ia-card ia-list-card">
         <header><span>RED ACTUAL</span><h2>Instituciones</h2></header>
-        <div class="ia-list" id="schools-list"></div>
+        <h3>Aprobadas, pendientes de pago</h3><div class="ia-list" id="approved-unpaid"></div><h3>Portales activos</h3><div class="ia-list" id="schools-list"></div>
       </section>
     </section>
 

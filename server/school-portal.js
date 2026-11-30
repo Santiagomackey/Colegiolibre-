@@ -87,7 +87,12 @@ export async function schoolAccess(cfg, user, school) {
       official_school_code:school.code, applicant_user_id:user.id, status:'approved'
     }, { limit:'1' })) assignment = officialAssignment;
   }
-  const manager = Boolean(assignment);
+  const [globalAdmin,moderatorRow] = await Promise.all([
+    first(cfg,'admins','user_id',{user_id:user.id}),
+    first(cfg,'school_moderators','user_id',{school_id:school.id,user_id:user.id})
+  ]);
+  const manager = Boolean(globalAdmin || assignment);
+  const moderator = Boolean(moderatorRow);
   const eligible = Boolean(user.email_confirmed_at && user.email && codes.includes(profile?.school_code?.toUpperCase()));
   const request = eligible && !manager && profile.school_verification_status !== 'verified'
     ? await first(cfg,'school_portal_access_requests','status',{school_id:school.id,user_id:user.id}) : null;
@@ -95,8 +100,8 @@ export async function schoolAccess(cfg, user, school) {
   const email = user.email?.trim().toLowerCase();
   const invited = !manager && !verified && email && user.email_confirmed_at &&
     await first(cfg, 'school_portal_members', 'school_id', { school_id: school.id, email }, { limit:'1' });
-  const member = Boolean(verified || invited);
-  return { manager, member, verified, eligible, requestStatus:request?.status, name:profile?.name, brandingFolder:assignment?.school_code.toLowerCase() };
+  const member = Boolean(verified || invited || moderator);
+  return { manager, moderator, member, verified, eligible, requestStatus:request?.status, name:profile?.name, brandingFolder:(assignment?.school_code || (globalAdmin && school.code) || '').toLowerCase() };
 }
 
 export async function paidSubscription(cfg, school) {

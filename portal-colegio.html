@@ -98,6 +98,10 @@ a#ask-school,.school-marketplace a.wanted-alert-link {display:inline-flex;align-
             <h3>Solicitudes de acceso</h3>
             <ul id="school-access-list"></ul>
             <h3>Acceso por correo</h3>
+            <form id="moderator-form"><h3>Moderadores del colegio</h3><p>Pueden revisar solicitudes de acceso de las familias.</p>
+              <label>Correo confirmado <input name="email" type="email" required maxlength="254"></label>
+              <button type="submit" value="grant">Asignar moderador</button> <button type="submit" value="revoke">Quitar permiso</button>
+            </form><p id="moderator-feedback" role="status"></p>
             <form id="member-form"><label>Correo autorizado <input type="email" name="email" maxlength="160" required></label><button class="button" type="submit">Autorizar acceso</button></form>
             <p id="member-status" role="status" aria-live="polite"></p>
             <label id="member-filter-label">Buscar correo <input id="member-filter" type="search"></label>
@@ -129,6 +133,6 @@ a#ask-school,.school-marketplace a.wanted-alert-link {display:inline-flex;align-
   <script src="/supabase.js?v=20261110-recovery31"></script>
   <script src="/school-marketplace.js?v=pedido-desde-busqueda-1"></script>
   <script src="/course-materials.js?v=2"></script>
-  <script src="/portal-colegio.js?v=materiales-1"></script>
+  <script src="/portal-colegio.js?v=school-review-1"></script>
 </body>
 </html>

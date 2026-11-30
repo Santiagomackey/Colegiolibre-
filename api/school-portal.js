@@ -16,7 +16,7 @@ export default async function handler(req, res) {
     const user = await userFor(cfg, req);
     const school = await schoolFor(cfg, req.query?.code);
     if (!school) return send(res, 404, { error: 'No encontramos ese colegio.' });
-    const { manager, member, verified, eligible, requestStatus, name:applicantName, brandingFolder } = await schoolAccess(cfg, user, school);
+    const { manager, moderator, member, verified, eligible, requestStatus, name:applicantName, brandingFolder } = await schoolAccess(cfg, user, school);
     if (req.query?.access === '1') {
       if (!eligible || !active(await paidSubscription(cfg,school))) return send(res,403,{error:'Acceso no disponible.'});
       const [site] = await select(cfg,'school_portal_content','published_at',{school_id:school.id});
@@ -35,7 +35,7 @@ export default async function handler(req, res) {
     const subscription = await paidSubscription(cfg, school);
     if (!active(subscription)) return send(res, 403, { error: 'El colegio todavía no tiene un período pago vigente.' });
     if (req.method === 'POST' && req.query?.materials !== '1') {
-      if (!manager) return send(res, 403, { error: 'Solo la administración del colegio puede guardar cambios.' });
+      if (!manager && !(moderator && req.body?.review)) return send(res,403,{error:'Se requiere un administrador de este colegio.'});
       const { revision, content, publish, memberAction } = req.body || {};
       if (req.body?.review) {
         const {review,userId} = req.body;
@@ -46,6 +46,14 @@ export default async function handler(req, res) {
           p_path:'/portal-colegio?code='+encodeURIComponent(school.community_code || school.code)
         }});
         return changed ? send(res,200,{ok:true}) : send(res,409,{error:'La solicitud ya cambió. Recargá el panel.'});
+      }
+      if (req.body?.moderatorAction) {
+        const {moderatorAction,email} = req.body;
+        if (!manager || !['grant','revoke'].includes(moderatorAction) || typeof email!=='string' || !email.trim() || email.length>254)
+          return send(res,400,{error:'Revisá el correo y la acción.'});
+        try { await rest(cfg,'rpc/set_portal_moderator',{method:'POST',body:{p_school:school.id,p_email:email,p_grant:moderatorAction==='grant'}}); }
+        catch {return send(res,400,{error:'Verificá que el correo corresponda a una cuenta confirmada.'});}
+        return send(res,200,{ok:true});
       }
       if (memberAction) {
         const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
@@ -71,7 +79,7 @@ export default async function handler(req, res) {
     const fields = manage ? 'draft,published,revision,published_at' : 'published,published_at';
     const [portal] = await select(cfg, 'school_portal_content', fields, { school_id: school.id });
     if (!manager && !portal?.published_at) return send(res, 404, { error: 'Tu colegio todavía está preparando el portal.' });
-    if (!manager && portal?.published?.membershipMode === 'verified' && !verified) {
+    if (!manager && !moderator && portal?.published?.membershipMode === 'verified' && !verified) {
       return send(res, 403, { error: 'Verificá tu pertenencia a este colegio para entrar.' });
     }
     if (req.query?.materials === '1') return await courseMaterials(req,res,cfg,school,user,manager,verified);
@@ -106,9 +114,9 @@ export default async function handler(req, res) {
       name:school.short_name, primary:school.primary_color, accent:school.accent_color
     }) : portalDefaults;
     return send(res, 200, {
-      school: { code, city, name: display_name || name, path:schoolPortalPath(school) }, manager, billingOwner:manager && subscription.user_id === user.id, subscription: manage ? {...subscription,user_id:undefined} : undefined,
+      school: { code, city, name: display_name || name, path:schoolPortalPath(school) }, manager, moderator, billingOwner:manager && subscription.user_id === user.id, subscription: manage ? {...subscription,user_id:undefined} : undefined,
       publishedAt: portal?.published_at || null, members,
-      accessRequests: manage ? await select(cfg,'school_portal_access_requests','user_id,name,email,status',
+      accessRequests: (manage || moderator) ? await select(cfg,'school_portal_access_requests','user_id,name,email,status',
         {school_id:school.id},{status:'in.(pending,approved)',order:'status.desc,created_at.asc'}) : undefined,
       content: portal?.published || portalDefaults,
       ...(manage && { brandingFolder, limits: contentLimits(subscription.plan), draft: { ...initialDraft, ...(portal?.draft || {}) }, revision: portal?.revision || 0 })

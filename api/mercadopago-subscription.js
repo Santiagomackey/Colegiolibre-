@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     const school = await schoolFor(cfg, request.official_school_code);
     if (!school) throw fail(404, 'No encontramos el colegio.');
     const access = await schoolAccess(cfg,user,school);
-    const manager = request.status === 'approved' && access.manager;
+    
     const [stored] = await select(cfg,'institution_subscriptions',subscriptionFields,{ request_id:id, user_id:user.id });
     const enabled = Boolean(cfg.mpToken && cfg.webhook);
     if (req.method === 'GET') {
@@ -34,7 +34,7 @@ export default async function handler(req, res) {
         nextPaymentDate:current?.nextPaymentDate, renewalFailed:current?.renewalFailed,
         cycle:current?.billing_cycle, amount:current?.amount, prices:stored || request.requested_plan === "Institucional" ? prices[request.requested_plan] : undefined,
         checkoutReady:Boolean(current?.init_point), refreshUnavailable,
-        portalPath:paid && manager ? schoolPortalPath(school) : undefined,
+        portalPath:paid && request.status === 'approved' && (access.manager || (await schoolAccess(cfg,user,school)).manager) ? schoolPortalPath(school) : undefined,
         canCancel:enabled && Boolean(current?.provider_subscription_id && current.status !== 'cancelled')
       });
     }
@@ -59,7 +59,7 @@ export default async function handler(req, res) {
       }});
       return send(res,200,{status:'cancelled'});
     }
-    if (access.manager === undefined || (request.status !== 'pending' && !manager)) throw fail(403, 'Esta inscripción no admite nuevos pagos.');
+    if (request.status !== 'approved' || access.manager === undefined) throw fail(403, 'La solicitud debe estar aprobada antes de pagar.');
     return send(res,200,{ init_point:await beginSubscription(cfg,request,school,user,req.body?.cycle || request.billing_cycle,stored) });
   } catch (error) {
     return send(res,error.status || 503,{ error:error.status ? error.message : 'No pudimos completar la solicitud. Volvé a intentar.' });

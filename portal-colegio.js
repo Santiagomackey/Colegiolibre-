@@ -169,6 +169,30 @@
     if (grid.childElementCount) host.append(grid);
     if (content.sectionOrder === 'community') host.append(market.place);
     if (!editing && !demo) host.append(window.courseMaterialList(api,portal.manager));
+    if (!editing && portal.moderator && !portal.manager) {
+      const queue=element('section','','school-block');
+      queue.append(element('h2','Solicitudes de acceso'));
+      const feedback=element('p'); feedback.setAttribute('role','status');
+      const pending=(portal.accessRequests || []).filter(entry=>entry.status==='pending');
+      if (!pending.length) queue.append(element('p','No hay solicitudes pendientes.'));
+      for (const entry of pending) {
+        const row=element('div');
+        row.append(element('span',[entry.name,entry.email].filter(Boolean).join(' · ')));
+        for (const [review,label] of [['approved','Aprobar'],['rejected','Rechazar']]) {
+          const button=element('button',label);
+          button.onclick=async()=>{
+            const buttons=row.querySelectorAll('button');
+            buttons.forEach(control=>control.disabled=true);
+            try {await api({review,userId:entry.user_id});row.remove();feedback.textContent='Solicitud revisada.';}
+            catch(error){feedback.textContent=error.message;}
+            finally{buttons.forEach(control=>control.disabled=false);}
+          };
+          row.append(button);
+        }
+        queue.append(row);
+      }
+      queue.append(feedback);host.append(queue);
+    }
     market.start();
 
     const footer = element('footer','','school-footer');
@@ -374,6 +398,19 @@
     if (dirty) { event.preventDefault(); event.returnValue = true; }
   });
 
+  const moderatorForm=$('#moderator-form');
+  moderatorForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const feedback=$('#moderator-feedback');
+    if (demo) {feedback.textContent='La asignación está disponible en el portal del colegio.';return;}
+    const button=event.submitter;
+    button.disabled=true;
+    try {
+      await api({moderatorAction:button.value,email:moderatorForm.elements.email.value.trim()});
+      moderatorForm.reset();feedback.textContent=button.value==='grant'?'Moderador asignado.':'Permiso quitado.';
+    } catch(error){feedback.textContent=error.message;}
+    finally{button.disabled=false;}
+  });
   const memberForm = $('#member-form');
   const memberStatus = $('#member-status');
   const memberList = $('#member-list');

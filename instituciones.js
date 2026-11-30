@@ -163,6 +163,7 @@
   }
 
   function clearSchool() {
+    form.elements.submitted_cue.value = "";
     officialCode.value = "";
     officialName.value = "";
     selected.hidden = true;
@@ -214,6 +215,7 @@
     var name = school.official_name || school.name;
     officialCode.value = school.database_code || school.code;
     officialName.value = name;
+    form.elements.submitted_cue.value = school.cue || '';
     selected.hidden = false;
     document.getElementById("portal-options").hidden = false;
     document.getElementById("school-consent").hidden = false;
@@ -250,6 +252,10 @@
       official_school_name: officialName.value,
       requested_code: slugify(data.get("requested_code")),
       short_name: String(data.get("short_name") || "").trim(),
+      neighborhood: String(data.get("neighborhood") || "").trim(),
+      submitted_cue: String(data.get("submitted_cue") || "").trim(),
+      representative_name: String(data.get("representative_name") || "").trim(),
+      representative_position: String(data.get("representative_position") || "").trim(),
       contact_email: String(data.get("contact_email") || "").trim(),
       primary_color: "#0B2E6B",
       secondary_color: "#67C23A",
@@ -267,7 +273,7 @@
     document.getElementById("checkout-period").disabled = true;
     var button = document.getElementById("request-submit-label");
     button.disabled = true;
-    status.textContent = "Preparando el pago…";
+    status.textContent = "Enviando solicitud…";
     try {
       var result = await client.from("institution_requests").insert(record).select("id").single();
       let requestId = result.data?.id;
@@ -277,13 +283,13 @@
           .eq("requested_plan",selectedPlan).eq("status","pending").maybeSingle();
         if (!existing.data) throw Error("Este colegio ya tiene una inscripción en curso.");
         requestId = existing.data.id;
+        const saved = await client.rpc("complete_pending_school_application", {p_id:requestId,p_barrio:record.neighborhood,p_cue:record.submitted_cue,p_name:record.representative_name,p_position:record.representative_position,p_email:record.contact_email});
+        if (saved.error) throw Error(saved.error.message);
       }
       if (!requestId) throw Error("No pudimos guardar los datos del colegio. Volvé a intentar.");
-      const checkout = await billing(requestId,{cycle:record.billing_cycle});
-      if (!checkout.init_point) throw Error("No pudimos abrir Mercado Pago. Volvé a intentar.");
-      window.location.assign(checkout.init_point);
+      window.location.assign("/instituciones?gestion=1#solicitudes");
     } catch (error) {
-      status.textContent = error.message || "No pudimos iniciar el pago.";
+      status.textContent = error.message || "No pudimos enviar la solicitud.";
     } finally {
       sending = false;
       document.getElementById("checkout-period").disabled = false;
@@ -320,7 +326,7 @@
         request.status === "pending" ? "En revisión" : request.status === "approved" ? "Aprobada" : request.status === "withdrawn" ? "Cancelada" : "Rechazada";
       if (request.status === "withdrawn" && request === returnTarget) {
         showPaymentReturn("Pago cancelado", "Podés iniciar una nueva contratación desde la página del plan.");
-      } else if (request.status !== "withdrawn" && (request.status === "approved" || request.requested_plan !== "Comunidad")) {
+      } else if (request.status === "approved" || (request === returnTarget && request.status === "pending")) {
         const controls = item.querySelector(".ib-request__state");
         if (request.requested_plan === "Comunidad") {
           const link = document.createElement("a");
@@ -330,6 +336,12 @@
         } else {
           void renderBilling(request, item, request === returnTarget);
         }
+      }
+      if (request.status === "pending" && !request.submitted_cue) {
+        const complete = document.createElement("a");
+        complete.href="/solicitar-portal";
+        complete.textContent="Completar datos de identificación";
+        item.append(complete);
       }
       requestList.appendChild(item);
     });
@@ -442,7 +454,7 @@
         controls.append(help);
         return;
       }
-      if (request.status !== "rejected" && !plan.active && ["none","pending"].includes(plan.status) && plan.prices) {
+      if (request.status === "approved" && !plan.active && ["none","pending"].includes(plan.status) && plan.prices) {
         const checkout = document.createElement("div");
         checkout.className = "ib-checkout";
         const cycle = document.createElement("select");

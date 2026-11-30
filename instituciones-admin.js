@@ -57,7 +57,7 @@
     if (!api || !client || !(await api.isAdminUser())) return;
     blocked.hidden = true;
     content.hidden = false;
-    await Promise.all([renderRequests(), renderSchools()]);
+    await Promise.all([renderRequests(),renderApproved(),renderSchools()]);
   }
 
   async function renderRequests() {
@@ -65,6 +65,7 @@
       .select("*").eq("status", "pending")
       .order("created_at", { ascending: true });
     requestsList.replaceChildren();
+    if (response.error) { requestStatus.textContent="No pudimos cargar las solicitudes."; return; }
     (response.data || []).forEach(function (request) {
       var item = document.createElement("article");
       item.className = "ia-request";
@@ -74,7 +75,7 @@
         '<button type="button" data-action="reject">Rechazar</button></div>';
       item.querySelector("strong").textContent = request.official_school_name;
       item.querySelector("small").textContent =
-        request.contact_email + " · /colegio/" + request.requested_code;
+        [request.representative_name,request.representative_position,request.contact_email,request.neighborhood && "Barrio " + request.neighborhood,request.submitted_cue && "CUE " + request.submitted_cue].filter(Boolean).join(" · ");
       item.querySelector("em").textContent =
         "Nombre corto: " + request.short_name +
         " · Plan: " + (request.requested_plan || "Comunidad") +
@@ -82,7 +83,7 @@
           ? " (" + (request.billing_cycle === "annual" ? "anual" : "mensual") + ")"
           : "");
       item.querySelector('[data-action="approve"]').addEventListener("click", function () {
-        void reviewRequest(request.id, "approve");
+        if (window.confirm("¿Verificaste que esta persona representa al colegio? Aprobar habilita el pago.")) void reviewRequest(request.id, "approve");
       });
       item.querySelector('[data-action="reject"]').addEventListener("click", function () {
         void reviewRequest(request.id, "reject");
@@ -102,7 +103,7 @@
     var buttons = requestsList.querySelectorAll("button");
     buttons.forEach(function (button) { button.disabled = true; });
     requestStatus.textContent =
-      action === "approve" ? "Activando portal…" : "Rechazando solicitud…";
+      action === "approve" ? "Aprobando solicitud…" : "Rechazando solicitud…";
     var rpcName = action === "approve"
       ? "approve_institution_request"
       : "reject_institution_request";
@@ -114,11 +115,23 @@
     }
     requestStatus.textContent =
       action === "approve"
-        ? "Portal activado, administrador asignado y representante notificado."
+        ? "Solicitud aprobada. El representante puede consultar el estado y continuar con su suscripción."
         : "Solicitud rechazada.";
-    await Promise.all([renderRequests(), renderSchools()]);
+    await Promise.all([renderRequests(),renderApproved(),renderSchools()]);
   }
 
+  async function renderApproved() {
+    const container=document.getElementById('approved-unpaid');
+    const {data,error}=await client.from('institution_requests').select('official_school_name,representative_name,contact_email')
+      .eq('status','approved').is('activated_at',null).order('reviewed_at',{ascending:false});
+    container.replaceChildren();
+    if (error || !data.length) container.textContent=error?'No pudimos consultar las aprobaciones.':'No hay aprobaciones pendientes de pago.';
+    for (const row of data || []) {
+      const line=document.createElement('p');
+      line.textContent=[row.official_school_name,row.representative_name,row.contact_email].filter(Boolean).join(' · ');
+      container.append(line);
+    }
+  }
   async function renderSchools() {
     var result = await client
       .from("schools")
