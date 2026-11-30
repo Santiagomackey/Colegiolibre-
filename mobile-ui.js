@@ -7,6 +7,7 @@
     navigator.standalone ||
     window.matchMedia("(display-mode: standalone), (display-mode: minimal-ui)").matches
   );
+  const mobileHome = document.currentScript?.hasAttribute("data-home-tabs");
   if (document.currentScript?.hasAttribute("data-app-only") && !appMode) return;
 
   const NAV_PAGES = new Set([
@@ -107,13 +108,14 @@
 
     const labels = getNavigationLabels();
     const nav = document.createElement("nav");
-    if (appMode) {
+    if (appMode || mobileHome) {
       nav.id = "app-tab-bar";
       const sheet = document.createElement("link");
       sheet.rel = "stylesheet";
-      sheet.href = "/app-tab-bar.css?v=1";
+      sheet.href = "/app-tab-bar.css?v=2";
       document.head.appendChild(sheet);
       document.body.classList.add("has-app-tabs");
+      if (mobileHome && !appMode) document.body.classList.add("browser-home-tabs");
     }
     nav.className = "cl-mobile-nav";
     nav.setAttribute("data-no-translate", "");

@@ -224,3 +224,31 @@ html[data-native-app] .materials-footer { display: none; }
  .school-plan-action { grid-column:1 / -1; justify-content:space-between; }
  .school-plan-action a { min-height:44px; }
 }
+
+@media (max-width:700px) {
+  .materials-home {width:calc(100% - 32px);padding:16px 0 22px;min-height:0}
+  .materials-home .school-bubble {
+    position:static;display:flex;width:max-content;margin:0 auto 12px;height:32px;
+    padding-inline:12px;box-shadow:none;background:#fbe5de;color:#8a2b23;border-color:#efc9bf;font-size:.84rem;
+  }
+  .school-bubble svg {width:16px;height:16px}
+  .materials-hero h1 {font-size:clamp(1.65rem,6vw,2.15rem)}
+  .materials-hero p {margin:8px 0 16px}
+  .materials-panels {margin-top:22px;gap:12px}
+  .materials-card,.materials-sell {padding:16px;border-radius:16px}
+  .school-plan-banner {margin-top:14px;background:var(--sky)}
+  .materials-footer {display:none}
+  html body .cl-site-header .cl-site-top {grid-template-columns:auto minmax(0,1fr)}
+  html body .cl-site-header .cl-site-actions > .cl-site-desktop-action {
+    display:inline-flex!important;align-items:center;justify-content:center;padding:0;width:36px
+  }
+  html body .cl-site-header .cl-site-actions > a span {display:none}
+  html body .cl-site-header .cl-site-actions {gap:2px!important}
+  html body .cl-site-header .cl-site-account-menu .cl-site-menu-panel {left:auto;right:0}
+  html body .cl-site-header.cl-header-compact .cl-site-top {width:min(226px,calc(100% - 32px));height:54px}
+}
+
+@media (max-width:700px) {
+  html body .cl-site-header .cl-site-search {margin-left:0!important;width:100%!important}
+  html body .cl-site-header.cl-transition-header:not(.cl-header-compact) .cl-site-top {width:calc(100% - 24px);margin-inline:0}
+}
