@@ -141,6 +141,12 @@ img {
 
 .admin-header__actions a,
 .admin-header__actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  text-align: center;
+  line-height: 1.2;
   min-height: 42px;
   padding: 0 1rem;
   border: 1px solid var(--border);
