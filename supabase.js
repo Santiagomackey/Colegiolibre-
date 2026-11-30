@@ -944,17 +944,13 @@ async function searchSchools(query, limit = 18) {
     const needle = normalizeText(normalizedQuery);
     const name = normalizeText(school.display_name || school.name);
     const aliases = normalizeText(school.aliases);
-    const address = normalizeText(school.address);
-    const city = normalizeText(school.city);
 
     if (name === needle) return 0;
     if (name.startsWith(needle)) return 1;
     if (name.includes(` ${needle}`) || name.includes(needle)) return 2;
     if (aliases === needle || aliases.startsWith(needle)) return 3;
     if (aliases.includes(needle)) return 4;
-    if (city.includes(needle)) return 5;
-    if (address.includes(needle)) return 6;
-    return 7;
+    return 5;
   }
 
   function rankSchools(records) {
@@ -973,31 +969,15 @@ async function searchSchools(query, limit = 18) {
 
   console.warn("La búsqueda avanzada de colegios no respondió; se usa búsqueda directa.", error);
 
-  const safeTerm = normalizedQuery
-    .replace(/[%_(),]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 100);
+  const terms = normalizedQuery.toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").match(/[a-z0-9]+/g) || [];
+  if (!terms.length) return [];
 
-  if (!safeTerm) return [];
-
-  const pattern = `%${safeTerm}%`;
-  const fallbackResponse = await client
-    .from("schools")
-    .select("*")
-    .eq("is_active", true)
-    .or(
-      [
-        `name.ilike.${pattern}`,
-        `display_name.ilike.${pattern}`,
-        `aliases.ilike.${pattern}`,
-        `address.ilike.${pattern}`,
-        `city.ilike.${pattern}`,
-        `code.ilike.${pattern}`,
-        `cue.ilike.${pattern}`
-      ].join(",")
-    )
-    .limit(safeLimit);
+  let search = client.from("schools").select("*").eq("is_active", true);
+  for (const term of new Set(terms)) {
+    search = search.like("directory_names", "% " + term + "%");
+  }
+  const fallbackResponse = await search.limit(safeLimit);
 
   if (fallbackResponse.error) {
     console.error("Error buscando colegios:", fallbackResponse.error);

@@ -248,7 +248,7 @@
     const terms = normalizeSearch(elements.search.value).match(/[a-z0-9]+/g) || [];
     let query = client.from("schools").select("*");
     for (const term of new Set(terms)) {
-      query = query.like("search_text", "%" + term + "%");
+      query = query.like("directory_names", "% " + term + "%");
     }
     const status = elements.statusFilter.value;
     if (status) query = query.eq("is_active", status === "active");

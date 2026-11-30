@@ -247,7 +247,7 @@
     renderSearchHint(
       selectedOnboardingSchool
         ? "Podés elegir otro colegio o volver."
-        : "Buscá por nombre, siglas o dirección. También podés agregar la localidad."
+        : "Buscá por el nombre del colegio o sus siglas."
     );
 
     window.setTimeout(() => {
@@ -297,7 +297,7 @@
     if (!uniqueSchools.length) {
       setSchoolSearchState(
         "empty",
-        "No lo encontramos con ese nombre. Probá con la dirección del colegio y su localidad."
+        "No encontramos ese colegio. Probá con otra palabra del nombre."
       );
       return;
     }

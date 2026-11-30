@@ -208,7 +208,7 @@
       results.appendChild(button);
     });
     if (!schools.length) {
-      results.innerHTML = '<div class="ib-result">No encontramos coincidencias. Probá con la dirección.</div>';
+      results.innerHTML = '<div class="ib-result">No encontramos coincidencias. Probá con otra palabra del nombre.</div>';
     }
   }
 
