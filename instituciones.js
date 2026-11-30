@@ -299,6 +299,22 @@
     }
   }
 
+  function requestProgress(request, plan) {
+    if (request.status === "withdrawn") return ["Cancelada", "La solicitud fue cancelada."];
+    if (request.status === "rejected") return ["Rechazada", "La solicitud no fue aprobada."];
+    if (plan?.active) {
+      if (plan.portalPath && editorLink(plan.portalPath)) return ["Portal habilitado", "Ya podés personalizar el portal de tu colegio."];
+      return ["Pago acreditado", request.status === "pending" ? "Recibimos tu pago. Estamos verificando que representes al colegio." : "Recibimos tu pago. ColeGo tiene que habilitar tu acceso de administrador. Podés consultar el estado acá."];
+    }
+    if (request.status === "pending") return ["En revisión", "Recibimos tu solicitud. Estamos verificando que representes al colegio."];
+    if (plan?.paidThrough) return ["Período pago vencido", "Terminó el período de acceso de tu colegio."];
+    if (plan?.status === "authorized") return ["Esperando el primer cobro", "Mercado Pago todavía tiene que confirmar el primer pago."];
+    if (plan?.status === "pending") return ["Pago pendiente", "Podés consultar el estado del pago o continuar en Mercado Pago."];
+    if (plan?.status === "cancelled") return ["Renovación cancelada", "La renovación automática está cancelada."];
+    if (plan?.status === "paused") return ["Renovación pausada", "La renovación automática está pausada."];
+    return ["Aprobada", request.requested_plan === "Comunidad" ? "Tu comunidad ya está disponible." : "Verificamos tu solicitud. Ya podés pagar la suscripción."];
+  }
+
   async function renderRequests() {
     var response = await client.from("institution_requests")
       .select("*").eq("applicant_user_id", currentUser.id)
@@ -322,9 +338,9 @@
       item.dataset.status = request.status;
       item.innerHTML = "<span><strong></strong><small></small></span><span class=\"ib-request__state\"><b></b></span>";
       item.querySelector("strong").textContent = request.official_school_name;
-      item.querySelector("small").textContent = request.requested_plan === "Institucional" ? "Básico" : request.requested_plan;
-      item.querySelector("b").textContent =
-        request.status === "pending" ? "En revisión" : request.status === "approved" ? "Aprobada" : request.status === "withdrawn" ? "Cancelada" : "Rechazada";
+      const [stage, description] = requestProgress(request);
+      item.querySelector("small").textContent = description;
+      item.querySelector("b").textContent = stage;
       if (request.status === "withdrawn" && request === returnTarget) {
         showPaymentReturn("Pago cancelado", "Podés iniciar una nueva contratación desde la página del plan.");
       } else if (request.status === "approved" || (request === returnTarget && request.status === "pending")) {
@@ -346,7 +362,7 @@
       }
       requestList.appendChild(item);
     });
-    if (!requestList.children.length) requestList.textContent = "Todavía no tenés una suscripción.";
+    if (!requestList.children.length) requestList.textContent = "Todavía no enviaste solicitudes para tu colegio.";
   }
 
   async function billing(requestId, options) {
@@ -379,7 +395,7 @@
     if (!/^\/(?:comunidad\/[a-z0-9_-]{1,80}|[a-z0-9_-]+-school|colegio-[a-z0-9_-]+)$/.test(path || "")) return null;
     const link = document.createElement("a");
     link.href = path + "/editor";
-    link.textContent = "Personalizar mi portal";
+    link.textContent = "Personalizar mi colegio";
     link.className = "ib-editor-link";
     return link;
   }
@@ -387,8 +403,7 @@
   function updatePaymentReturn(plan, request, item) {
     const editor = plan.active && editorLink(plan.portalPath);
     if (editor) {
-      showPaymentReturn("Pago acreditado", "Tu plan está activo. Ya podés personalizar y publicar el portal privado de tu colegio.", editor);
-      if (request.id === returnedRequest) window.location.replace(editor.href);
+      showPaymentReturn("Portal habilitado", "Tu plan está activo. Ya podés personalizar y publicar el portal privado de tu colegio.", editor);
       return;
     }
     if (plan.active && !editor) {
@@ -430,8 +445,14 @@
       const plan = await billing(request.id);
       if (!item.isConnected) return;
       if (fromReturn) updatePaymentReturn(plan,request,item);
-      label.textContent = plan.status === "cancelled" ? "Renovación cancelada" : plan.status === "paused" ? "Renovación pausada" : plan.active ? "Plan activo" : plan.paidThrough ? "Período pago vencido" : plan.status === "authorized" ? "Esperando primer cobro" :
-        plan.status === "pending" ? "Pago pendiente" : plan.status === "cancelled" ? "Renovación cancelada" : "Aprobada";
+      const [stage, description] = requestProgress(request, plan);
+      label.textContent = stage;
+      item.querySelector("span > small").textContent = description;
+      if (plan.active && ["paused","cancelled"].includes(plan.status)) {
+        const renewal = document.createElement("small");
+        renewal.textContent = plan.status === "paused" ? "Renovación pausada" : "Renovación cancelada";
+        controls.append(renewal);
+      }
       if (plan.paidThrough) {
         const until = document.createElement("small");
         until.textContent = "Pago hasta el " + new Date(plan.paidThrough).toLocaleDateString("es-AR");
@@ -449,11 +470,7 @@
       }
       const editor = plan.active && editorLink(plan.portalPath);
       if (editor) controls.append(editor);
-      else if (plan.active) {
-        const note=document.createElement('small');
-        note.textContent='Plan pago. Para administrar el colegio necesitás la asignación del superadmin.';
-        controls.append(note);
-      }
+
       if (!plan.enabled) {
         const help = document.createElement("small");
         help.textContent = "La contratación a través de Mercado Pago todavía no está disponible.";
@@ -478,7 +495,7 @@
         recipient.textContent = "Mercado Pago cobrará automáticamente con la frecuencia elegida hasta que canceles.";
         checkout.append(cycle,recipient);
         controls.append(checkout);
-        addBillingButton(checkout,plan.checkoutReady ? "Continuar en Mercado Pago" : "Comprar suscripción", async () => {
+        addBillingButton(checkout,plan.checkoutReady ? "Continuar en Mercado Pago" : "Pagar suscripción", async () => {
           const result = await billing(request.id,{cycle:cycle.value});
           if (!result.init_point) throw Error("No pudimos abrir el checkout. Consultá el estado del plan.");
           window.location.assign(result.init_point);
@@ -489,7 +506,7 @@
         message.textContent = "Mercado Pago no respondió. Mostramos el último estado confirmado.";
         controls.append(message);
       }
-      if (["pending","authorized","paused"].includes(plan.status) || plan.refreshUnavailable) {
+      if ((plan.active && !editor) || ["pending","authorized","paused"].includes(plan.status) || plan.refreshUnavailable) {
         addBillingButton(controls,"Consultar estado",() => renderBilling(request,item,fromReturn));
       }
       if (plan.canCancel) {
@@ -502,7 +519,8 @@
         });
       }
     } catch (error) {
-      label.textContent = error.message;
+      label.textContent = "Estado sin actualizar";
+      item.querySelector("span > small").textContent = error.message;
       addBillingButton(controls,"Volver a consultar",() => renderBilling(request,item,fromReturn));
     } finally {
       delete item.dataset.billingLoading;

@@ -34,7 +34,7 @@ export default async function handler(req, res) {
         nextPaymentDate:current?.nextPaymentDate, renewalFailed:current?.renewalFailed,
         cycle:current?.billing_cycle, amount:current?.amount, prices:stored || request.requested_plan === "Institucional" ? prices[request.requested_plan] : undefined,
         checkoutReady:Boolean(current?.init_point), refreshUnavailable,
-        portalPath:paid && request.status === 'approved' && (access.manager || (await schoolAccess(cfg,user,school)).manager) ? schoolPortalPath(school) : undefined,
+        portalPath:paid && school.portal_enabled && school.membership_status === 'active' && request.status === 'approved' && (access.manager || (await schoolAccess(cfg,user,school)).manager) ? schoolPortalPath(school) : undefined,
         canCancel:enabled && Boolean(current?.provider_subscription_id && current.status !== 'cancelled')
       });
     }
