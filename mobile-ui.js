@@ -1,6 +1,14 @@
 (() => {
   "use strict";
 
+  const appMode = Boolean(
+    document.documentElement.hasAttribute("data-native-app") ||
+    window.Capacitor?.isNativePlatform?.() ||
+    navigator.standalone ||
+    window.matchMedia("(display-mode: standalone), (display-mode: minimal-ui)").matches
+  );
+  if (document.currentScript?.hasAttribute("data-app-only") && !appMode) return;
+
   const NAV_PAGES = new Set([
     "/",
     "/producto",
@@ -29,7 +37,7 @@
   };
 
   const lastSegment = window.location.pathname.split("/").filter(Boolean).pop() || "";
-  const currentFile = !lastSegment || lastSegment === "index.html"
+  const currentFile = !lastSegment || ["index", "index.html", "inicio-materiales.html"].includes(lastSegment)
     ? "/"
     : `/${lastSegment.replace(/\.html$/i, "")}`;
   if (!NAV_PAGES.has(currentFile)) return;
@@ -99,6 +107,14 @@
 
     const labels = getNavigationLabels();
     const nav = document.createElement("nav");
+    if (appMode) {
+      nav.id = "app-tab-bar";
+      const sheet = document.createElement("link");
+      sheet.rel = "stylesheet";
+      sheet.href = "/app-tab-bar.css?v=1";
+      document.head.appendChild(sheet);
+      document.body.classList.add("has-app-tabs");
+    }
     nav.className = "cl-mobile-nav";
     nav.setAttribute("data-no-translate", "");
     nav.setAttribute("aria-label", labels.nav);
