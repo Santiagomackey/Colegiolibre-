@@ -156,6 +156,11 @@
       "dest": "/inicio-materiales.html"
     },
     {
+      "src": "^/portal-colegio/?$",
+      "has": [{"type":"query","key":"invitacion","value":"1"}],
+      "dest": "/invitacion.html"
+    },
+    {
       "src": "^/(busco|explorar|producto|publicar|colegio|login|perfil|mensajes|favoritos|pedidos|auth-callback|recovery-callback|compra|reportar|perfil-publico|mp-vinculado|portal-colegio|instituciones-admin|admin|instituciones|ayuda|seguridad|terminos|privacidad|solicitar-portal)/?$",
       "dest": "/$1.html"
     },

@@ -258,6 +258,9 @@
 
   function publicationStatus() {
     $('#copy-site-link').hidden = demo || !portal.publishedAt;
+    const invite = $('#family-invite');
+    invite.hidden = demo || !portal.publishedAt;
+    invite.href = '/portal-colegio?' + new URLSearchParams({code, invitacion:'1', compartir:'1'});
     $('#publication-status').textContent = dirty ? 'Cambios sin guardar' : portal.draftSaved ? 'Borrador guardado' :
       portal.publishedAt ? 'Publicado el ' + new Date(portal.publishedAt).toLocaleDateString('es-AR') : 'Pendiente de publicación';
   }

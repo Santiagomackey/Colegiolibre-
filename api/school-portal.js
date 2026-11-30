@@ -4,6 +4,14 @@ export default async function handler(req, res) {
   if (!['GET', 'POST'].includes(req.method)) return send(res, 405, { error: 'Método no permitido.' });
   try {
     const cfg = config();
+    if (req.method === 'GET' && req.query?.invitation === '1') {
+      const school = await schoolFor(cfg, req.query.code);
+      if (school && active(await paidSubscription(cfg, school))) {
+        const [site] = await select(cfg,'school_portal_content','published_at,name:published->>name,logo:published->>logo',{school_id:school.id});
+        if (site?.published_at) return send(res,200,{name:site.name || school.display_name || school.name,logo:site.logo || ''});
+      }
+      return send(res,404,{error:'La invitación no está disponible. Consultá con tu colegio.'});
+    }
     const user = await userFor(cfg, req);
     const school = await schoolFor(cfg, req.query?.code);
     if (!school) return send(res, 404, { error: 'No encontramos ese colegio.' });
