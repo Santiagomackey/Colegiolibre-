@@ -6,7 +6,6 @@
 
   const {
     escapeHtml = (value) => String(value || ""),
-    fetchSchools = async () => [],
     getCurrentUser = async () => null,
     getInitials = (value) => String(value || "?").slice(0, 2).toUpperCase(),
     isAdminUser = async () => false
@@ -61,6 +60,9 @@
     technicalErrors: []
   };
 
+  let searchVersion = 0;
+  let searchTimer;
+
   init();
 
   async function init() {
@@ -101,8 +103,8 @@
     elements.form.addEventListener("submit", handleSchoolSubmit);
     elements.cancelEdit.addEventListener("click", resetSchoolForm);
     elements.refresh.addEventListener("click", loadDashboard);
-    elements.search.addEventListener("input", renderSchools);
-    elements.statusFilter.addEventListener("change", renderSchools);
+    elements.search.addEventListener("input", scheduleSchoolSearch);
+    elements.statusFilter.addEventListener("change", scheduleSchoolSearch);
     elements.tableBody.addEventListener("click", handleTableAction);
     elements.logout.addEventListener("click", handleLogout);
     elements.clearErrorView?.addEventListener("click", () => {
@@ -131,8 +133,9 @@
 
     try {
       const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-      const [schools, statsResult, errorsResult] = await Promise.all([
-        fetchSchools({ includeInactive: true }),
+      const [allSchools, activeSchools, statsResult, errorsResult] = await Promise.all([
+        client.from("schools").select("id", { count: "exact", head: true }),
+        client.from("schools").select("id", { count: "exact", head: true }).eq("is_active", true),
         client.rpc("admin_school_stats"),
         client
           .from("client_errors")
@@ -142,7 +145,7 @@
           .limit(50)
       ]);
 
-      state.schools = schools;
+      if (allSchools.error || activeSchools.error) throw allSchools.error || activeSchools.error;
       state.countsBySchool = buildSchoolCounts(statsResult.data || []);
       state.technicalErrors = errorsResult.error ? [] : errorsResult.data || [];
 
@@ -153,8 +156,8 @@
         console.warn("No se pudieron cargar los errores técnicos:", errorsResult.error);
       }
 
-      renderMetrics();
-      renderSchools();
+      renderMetrics(allSchools.count, activeSchools.count);
+      await loadSchoolResults();
       renderTechnicalErrors(errorsResult.error);
     } catch (error) {
       console.error("Error cargando el administrador:", error);
@@ -178,7 +181,7 @@
     );
   }
 
-  function renderMetrics() {
+  function renderMetrics(totalSchools, activeSchools) {
     const totals = Array.from(state.countsBySchool.values()).reduce(
       (accumulator, item) => {
         accumulator.products += item.products;
@@ -188,10 +191,8 @@
       { products: 0, students: 0 }
     );
 
-    elements.metricSchools.textContent = String(state.schools.length);
-    elements.metricActive.textContent = String(
-      state.schools.filter((school) => school.is_active).length
-    );
+    elements.metricSchools.textContent = String(totalSchools);
+    elements.metricActive.textContent = String(activeSchools);
     elements.metricStudents.textContent = String(totals.students);
     elements.metricProducts.textContent = String(totals.products);
     if (elements.metricErrors) {
@@ -236,25 +237,37 @@
     }).format(date);
   }
 
-  function getFilteredSchools() {
-    const searchTerm = normalizeSearch(elements.search.value);
+  function scheduleSchoolSearch() {
+    ++searchVersion;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(loadSchoolResults, 180);
+  }
+
+  async function loadSchoolResults() {
+    const version = ++searchVersion;
+    const terms = normalizeSearch(elements.search.value).match(/[a-z0-9]+/g) || [];
+    let query = client.from("schools").select("*");
+    for (const term of new Set(terms)) {
+      query = query.like("search_text", "%" + term + "%");
+    }
     const status = elements.statusFilter.value;
-
-    return state.schools.filter((school) => {
-      const matchesStatus =
-        !status ||
-        (status === "active" && school.is_active) ||
-        (status === "inactive" && !school.is_active);
-      const searchable = normalizeSearch(
-        [school.name, school.code, school.city, school.zone_code, school.province].join(" ")
-      );
-
-      return matchesStatus && (!searchTerm || searchable.includes(searchTerm));
-    });
+    if (status) query = query.eq("is_active", status === "active");
+    const { data, error } = await query.order("name").order("id").limit(terms.length ? 100 : 1000);
+    if (version !== searchVersion) return;
+    if (error) {
+      state.schools = [];
+      elements.tableBody.replaceChildren();
+      elements.tableEmpty.hidden = false;
+      elements.tableEmpty.textContent = "No pudimos cargar los colegios. Volvé a intentar.";
+      return;
+    }
+    state.schools = data.map(api.safeSchoolRecord);
+    elements.tableEmpty.textContent = "No encontramos colegios para estos filtros.";
+    renderSchools();
   }
 
   function renderSchools() {
-    const schools = getFilteredSchools();
+    const schools = state.schools;
     elements.tableEmpty.hidden = schools.length > 0;
 
     elements.tableBody.innerHTML = schools
