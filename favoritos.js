@@ -233,8 +233,7 @@
           <h2 data-product-title data-no-translate>${escapeHtml(product.title || "Producto")}</h2>
         </a>
         <p class="favorite-card__price">${formatPrice(product.price)}</p>
-        <p class="favorite-card__meta">${escapeHtml(product.location || "Ubicación no especificada")}</p>
-        <p class="favorite-card__meta">${escapeHtml(product.school_name || "Sin colegio")}</p>
+        <p class="favorite-card__meta">${escapeHtml([product.location, product.school_name].filter(Boolean).join(" · ") || "Ubicación no especificada")}</p>
         <select class="favorite-card__collection" data-collection-for="${escapeHtml(String(product.id))}" aria-label="Mover a colección">
           <option value="">Sin colección</option>
           ${Object.keys(state.collections).map(name => `<option data-no-translate value="${escapeHtml(name)}" ${(state.collections[name] || []).includes(String(product.id)) ? "selected" : ""}>${escapeHtml(name)}</option>`).join("")}

@@ -2,7 +2,7 @@
 <html data-theme="light" lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <script src="./preferences.js?v=20261110-release35f"></script>
     <title>ColeGo | Favoritos</title>
     <link rel="icon" type="image/svg+xml" sizes="32x32" href="/images/colego-favicon.svg?v=3" />
@@ -37,6 +37,7 @@
 <link rel="stylesheet" href="/site-header.css?v=app-footer-1">
 <link rel="stylesheet" href="/notifications.css?v=20261109-release25">
 <link rel="stylesheet" href="/marketplace-layout.css?v=2">
+<link rel="stylesheet" href="/favoritos-layout.css?v=1">
 </head>
   <body class="mobile-subpage mobile-favorites">
 <header class="cl-site-header" data-no-translate>
@@ -89,11 +90,7 @@
 
     <main class="favorites-main favorites-shell" id="contenido">
       <section class="favorites-hero" aria-labelledby="favorites-title">
-        <div>
-          <p class="favorites-kicker">TU COLECCIÓN</p>
-          <h1 id="favorites-title">Productos favoritos</h1>
-          <p>Guardá materiales interesantes y volvé a encontrarlos sin tener que buscarlos otra vez.</p>
-        </div>
+        <h1 id="favorites-title">Productos favoritos</h1>
         <div class="favorites-total" aria-live="polite">
           <strong id="favorites-count">0</strong>
           <span id="favorites-count-label">productos guardados</span>
@@ -101,7 +98,7 @@
       </section>
 
       <section class="favorites-collections" aria-label="Colecciones de favoritos">
-        <div><strong>Mis colecciones</strong><span>Organizá lo que guardás para encontrarlo después.</span></div>
+        <div><strong>Mis colecciones</strong></div>
         <div id="collection-tabs" class="collection-tabs"></div>
         <button id="new-collection" class="new-collection" type="button">+ Nueva colección</button>
       </section>
@@ -116,7 +113,7 @@
           <input
             id="favorites-search"
             type="search"
-            placeholder="Buscar dentro de tus favoritos"
+            placeholder="Buscar dentro de favoritos"
             autocomplete="off"
           />
         </label>
@@ -161,7 +158,7 @@
     <script src="./supabase.js?v=20261110-recovery31"></script>
 <script src="./telemetry.js?v=20261109-release25"></script>
     <script src="./products.js?v=20261109-release25"></script>
-    <script src="./favoritos.js?v=20261110-release35f"></script>
+    <script src="./favoritos.js?v=collections-layout-1"></script>
     <script src="./native-bridge.js?v=20261111-more42"></script>
     <script src="./mobile-ui.js?v=20261111-more42"></script>
     <script src="./pwa.js?v=20261109-release25"></script>
