@@ -226,11 +226,7 @@ html[data-native-app] .materials-footer { display: none; }
 }
 
 @media (max-width:700px) {
-  .materials-home {width:calc(100% - 32px);padding:16px 0 22px;min-height:0}
-  .materials-home .school-bubble {
-    position:static;display:flex;width:max-content;margin:0 auto 12px;height:32px;
-    padding-inline:12px;box-shadow:none;background:#fbe5de;color:#8a2b23;border-color:#efc9bf;font-size:.84rem;
-  }
+  .materials-home {width:calc(100% - 32px);padding:16px 0 62px;min-height:0}
   .school-bubble svg {width:16px;height:16px}
   .materials-hero h1 {font-size:clamp(1.65rem,6vw,2.15rem)}
   .materials-hero p {margin:8px 0 16px}
