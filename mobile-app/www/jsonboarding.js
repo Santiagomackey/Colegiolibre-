@@ -328,10 +328,7 @@
     const seen = new Set();
 
     return (Array.isArray(schools) ? schools : []).filter((school) => {
-      const name = normalizeSchoolKey(preferredSchoolName(school));
-      const city = normalizeSchoolKey(school?.city || school?.zone_code);
-      const province = normalizeSchoolKey(school?.province);
-      const key = `school:${name}|${city}|${province}`;
+      const key = school.community_code || school.code || school.school_id || school.id;
 
       if (seen.has(key)) return false;
       seen.add(key);

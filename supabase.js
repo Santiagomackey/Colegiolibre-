@@ -1004,7 +1004,12 @@ async function searchSchools(query, limit = 18) {
     return [];
   }
 
-  return rankSchools(fallbackResponse.data || []);
+  const groups = new Map();
+  for (const school of fallbackResponse.data || []) {
+    const key = school.directory_group || school.community_code || school.id;
+    if (!groups.has(key)) groups.set(key, school);
+  }
+  return rankSchools([...groups.values()]);
 }
 
 async function fetchSchools({ includeInactive = false } = {}) {

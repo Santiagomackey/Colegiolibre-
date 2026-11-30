@@ -261,7 +261,10 @@
       elements.tableEmpty.textContent = "No pudimos cargar los colegios. Volvé a intentar.";
       return;
     }
-    state.schools = data.map(api.safeSchoolRecord);
+    state.schools = data.map(row => ({
+      ...api.safeSchoolRecord(row),
+      directoryGroup: row.directory_group || row.id
+    }));
     elements.tableEmpty.textContent = "No encontramos colegios para estos filtros.";
     renderSchools();
   }
@@ -270,8 +273,21 @@
     const schools = state.schools;
     elements.tableEmpty.hidden = schools.length > 0;
 
-    elements.tableBody.innerHTML = schools
+    const groups = new Map();
+    for (const school of schools) {
+      const group = groups.get(school.directoryGroup) || [];
+      group.push(school);
+      groups.set(school.directoryGroup, group);
+    }
+
+    elements.tableBody.innerHTML = [...groups.values()].flat()
       .map((school) => {
+        const group = groups.get(school.directoryGroup);
+        const parent = group[0];
+        const groupedRow = school.id !== parent.id;
+        const recordsButton = !groupedRow && group.length > 1
+          ? `<button type="button" class="text-button" data-action="records" aria-expanded="false">Ver registros (${group.length})</button>`
+          : "";
         const counts = state.countsBySchool.get(normalizeCode(school.code)) || {
           products: 0,
           students: 0
@@ -284,7 +300,7 @@
           : escapeHtml(getInitials(school.name));
 
         return `
-          <tr data-school-id="${escapeHtml(school.id)}">
+          <tr data-school-id="${escapeHtml(school.id)}" ${groupedRow ? `data-parent="${escapeHtml(parent.id)}" hidden` : ""}>
             <td>
               <div class="school-cell">
                 <span
@@ -295,7 +311,8 @@
                 </span>
                 <span>
                   <strong>${escapeHtml(school.name)}</strong>
-                  <small>${escapeHtml(location || "Ubicación no especificada")}</small>
+                  <small>${escapeHtml([location, school.address].filter(Boolean).join(" · ") || "Ubicación no especificada")}</small>
+                  ${recordsButton}
                 </span>
               </div>
             </td>
@@ -398,6 +415,15 @@
     const row = button.closest("[data-school-id]");
     const school = state.schools.find((item) => item.id === row?.dataset.schoolId);
     if (!school) return;
+
+    if (action === "records") {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", String(open));
+      const rows = elements.tableBody.querySelectorAll(`[data-parent="${CSS.escape(school.id)}"]`);
+      rows.forEach(item => { item.hidden = !open; });
+      button.textContent = open ? "Ocultar registros" : `Ver registros (${rows.length + 1})`;
+      return;
+    }
 
     if (action === "edit") {
       startEditingSchool(school);
