@@ -16,10 +16,13 @@ window.courseMaterialList = function (api,manager) {
   const rows = el('div');
   const progress = el('p');
   box.append(title,courseLabel,progress,rows,status);
+  let publishingSchool = null;
   let items = [], selected = '', busy = false;
   const request = body => api(body,false,{materials:'1'});
   async function refresh() {
-    items = (await request()).items;
+    const result = await request();
+    items = result.items;
+    publishingSchool = result.publishingSchool;
     const courses = [...new Set(items.map(item => item.course))];
     if (!courses.includes(selected)) selected = courses[0] || '';
     picker.replaceChildren(...courses.map(course => el('option',course)));
@@ -60,6 +63,13 @@ window.courseMaterialList = function (api,manager) {
       const own = button(item.owned?'✓ Ya lo tengo':'Ya lo tengo',() => act({action:item.owned?'unown':'own',id:item.id}));
       own.setAttribute('aria-pressed',String(item.owned));
       actions.append(own);
+      if (publishingSchool) {
+        const sell = el('a','Vender mi ejemplar');
+        sell.href = '/publicar?' + new URLSearchParams({
+          from:'material', school:publishingSchool, category:'Libros', title:item.title, edition:item.edition || ''
+        });
+        actions.append(sell);
+      }
       if (item.products.length) {
         const details = el('details');
         details.append(el('summary','Ver usados'));

@@ -3,8 +3,13 @@ import { rest, schoolCodes, select, send, UUID } from './school-portal.js';
 export async function courseMaterials(req,res,cfg,school,user,manager,verified) {
   const codes = [...new Set(schoolCodes(school).flatMap(code => [code,code.toUpperCase(),code.toLowerCase()]))];
   if (req.method === 'GET') {
-    const items = await rest(cfg,'rpc/school_material_list',{method:'POST',body:{p_school:school.id,p_user:user.id,p_codes:codes}});
-    return send(res,200,{items});
+    const [items,profiles] = await Promise.all([
+      rest(cfg,'rpc/school_material_list',{method:'POST',body:{p_school:school.id,p_user:user.id,p_codes:codes}}),
+      select(cfg,'profiles','school_code',{id:user.id},{limit:'1'})
+    ]);
+    const profileCode = profiles[0]?.school_code;
+    const publishingSchool = codes.includes(profileCode?.toUpperCase()) ? profileCode : null;
+    return send(res,200,{items,publishingSchool});
   }
   const { action,id,course,title,edition='' } = req.body || {};
   if (action === 'add') {

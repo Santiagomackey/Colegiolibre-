@@ -206,6 +206,12 @@ async function initPublishPage() {
   bindFormEvents();
   bindCategoryFields();
   applyRequestedCategory();
+  if (!publishState.isEditMode && publishParams.get("from") === "material" && requestedSchoolCode && categorySelect.value === "Libros") {
+    titleInput.maxLength = 120;
+    titleInput.value = (publishParams.get("title") || "").trim().slice(0,120);
+    const edition = document.getElementById("book-edition");
+    edition.value = (publishParams.get("edition") || "").trim().slice(0,edition.maxLength);
+  }
   document.querySelectorAll(".search-bar").forEach((searchForm) => {
     searchForm.addEventListener("submit", (event) => {
       event.preventDefault();
