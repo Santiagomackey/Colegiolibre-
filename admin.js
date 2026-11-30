@@ -26,7 +26,7 @@
     clearErrorView: document.querySelector("#clear-error-view"),
     codePreview: document.querySelector("#school-code-preview"),
     form: document.querySelector("#school-form"),
-    formTitle: document.querySelector("#school-form-title"),
+    editor: document.querySelector(".school-editor"),
     id: document.querySelector("#school-id"),
     logo: document.querySelector("#school-logo"),
     logout: document.querySelector("#admin-logout"),
@@ -36,7 +36,6 @@
     metricSchools: document.querySelector("#metric-schools"),
     metricStudents: document.querySelector("#metric-students"),
     name: document.querySelector("#school-name"),
-    prefix: document.querySelector("#school-prefix"),
     primaryColor: document.querySelector("#school-primary-color"),
     province: document.querySelector("#school-province"),
     refresh: document.querySelector("#refresh-dashboard"),
@@ -105,13 +104,6 @@
     elements.search.addEventListener("input", renderSchools);
     elements.statusFilter.addEventListener("change", renderSchools);
     elements.tableBody.addEventListener("click", handleTableAction);
-    elements.prefix.addEventListener("input", () => {
-      const cleanPrefix = sanitizePrefix(elements.prefix.value);
-      elements.prefix.value = cleanPrefix;
-      elements.codePreview.textContent = cleanPrefix
-        ? `${cleanPrefix}-XXXX`
-        : "Se generará automáticamente";
-    });
     elements.logout.addEventListener("click", handleLogout);
     elements.clearErrorView?.addEventListener("click", () => {
       const isHidden = elements.technicalErrorsList.hidden;
@@ -342,7 +334,7 @@
 
   async function handleSchoolSubmit(event) {
     event.preventDefault();
-    if (state.formBusy) return;
+    if (state.formBusy || !state.editingSchoolId) return;
 
     const values = readFormValues();
 
@@ -355,46 +347,20 @@
     setFormBusy(true);
 
     try {
-      const isEditing = Boolean(state.editingSchoolId);
-      const rpcName = isEditing ? "admin_update_school" : "admin_create_school";
-      const args = isEditing
-        ? {
-            p_accent_color: values.accentColor,
-            p_city: values.city,
-            p_is_active: values.isActive,
-            p_logo_url: values.logoUrl,
-            p_name: values.name,
-            p_primary_color: values.primaryColor,
-            p_province: values.province,
-            p_school_id: state.editingSchoolId,
-            p_secondary_color: values.secondaryColor,
-            p_zone_code: values.zoneCode
-          }
-        : {
-            p_accent_color: values.accentColor,
-            p_city: values.city,
-            p_is_active: values.isActive,
-            p_logo_url: values.logoUrl,
-            p_name: values.name,
-            p_prefix: values.prefix || null,
-            p_primary_color: values.primaryColor,
-            p_province: values.province,
-            p_secondary_color: values.secondaryColor,
-            p_zone_code: values.zoneCode
-          };
-
-      const { data, error } = await client.rpc(rpcName, args);
-
+      const { error } = await client.rpc("admin_update_school", {
+        p_accent_color: values.accentColor,
+        p_city: values.city,
+        p_is_active: values.isActive,
+        p_logo_url: values.logoUrl,
+        p_name: values.name,
+        p_primary_color: values.primaryColor,
+        p_province: values.province,
+        p_school_id: state.editingSchoolId,
+        p_secondary_color: values.secondaryColor,
+        p_zone_code: values.zoneCode
+      });
       if (error) throw error;
-
-      const result = Array.isArray(data) ? data[0] : data;
-      const resultCode = result?.code || result?.school_code || "";
-
-      showToast(
-        isEditing
-          ? "Colegio actualizado correctamente."
-          : `Colegio creado${resultCode ? ` con código ${resultCode}` : ""}.`
-      );
+      showToast("Colegio actualizado correctamente.");
       resetSchoolForm();
       await loadDashboard();
     } catch (error) {
@@ -457,9 +423,6 @@
     state.editingSchoolId = school.id;
     elements.id.value = school.id;
     elements.name.value = school.name;
-    elements.prefix.value = "";
-    elements.prefix.disabled = true;
-    elements.prefix.placeholder = "El código no cambia al editar";
     elements.province.value = school.province || "Buenos Aires";
     elements.city.value = school.city || "";
     elements.zone.value = school.zone_code || "";
@@ -469,9 +432,7 @@
     elements.accentColor.value = normalizeColor(school.accent_color, "#FFC72C");
     elements.active.checked = school.is_active;
     elements.codePreview.textContent = school.code;
-    elements.formTitle.textContent = "Editar colegio";
-    elements.saveButton.textContent = "Guardar cambios";
-    elements.cancelEdit.hidden = false;
+    elements.editor.hidden = false;
     elements.name.focus();
     elements.form.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -479,18 +440,7 @@
   function resetSchoolForm() {
     state.editingSchoolId = null;
     elements.form.reset();
-    elements.id.value = "";
-    elements.prefix.disabled = false;
-    elements.prefix.placeholder = "Ej: ECCL";
-    elements.province.value = "Buenos Aires";
-    elements.primaryColor.value = "#0B2E6B";
-    elements.secondaryColor.value = "#67C23A";
-    elements.accentColor.value = "#FFC72C";
-    elements.active.checked = true;
-    elements.codePreview.textContent = "Se generará automáticamente";
-    elements.formTitle.textContent = "Crear colegio";
-    elements.saveButton.textContent = "Crear colegio y generar código";
-    elements.cancelEdit.hidden = true;
+    elements.editor.hidden = true;
   }
 
   function readFormValues() {
@@ -500,7 +450,6 @@
       isActive: elements.active.checked,
       logoUrl: elements.logo.value.trim(),
       name: elements.name.value.trim(),
-      prefix: sanitizePrefix(elements.prefix.value),
       primaryColor: elements.primaryColor.value,
       province: elements.province.value.trim() || "Buenos Aires",
       secondaryColor: elements.secondaryColor.value,
@@ -514,12 +463,7 @@
       if (control === elements.cancelEdit && elements.cancelEdit.hidden) return;
       control.disabled = isBusy;
     });
-    elements.prefix.disabled = isBusy || Boolean(state.editingSchoolId);
-    elements.saveButton.textContent = isBusy
-      ? "Guardando..."
-      : state.editingSchoolId
-        ? "Guardar cambios"
-        : "Crear colegio y generar código";
+    elements.saveButton.textContent = isBusy ? "Guardando..." : "Guardar cambios";
   }
 
   async function copyCode(code) {
@@ -556,13 +500,6 @@
     }, 2800);
   }
 
-  function sanitizePrefix(value) {
-    return String(value || "")
-      .toUpperCase()
-      .replace(/[^A-Z0-9]/g, "")
-      .slice(0, 8);
-  }
-
   function normalizeCode(value) {
     return String(value || "").trim().toUpperCase();
   }
@@ -582,7 +519,7 @@
   function getReadableError(error) {
     const message = String(error?.message || "");
 
-    if (/admin_create_school|admin_update_school|admin_set_school_active/i.test(message)) {
+    if (/admin_update_school|admin_set_school_active/i.test(message)) {
       return "Primero ejecutá supabase_admin.sql en Supabase.";
     }
 

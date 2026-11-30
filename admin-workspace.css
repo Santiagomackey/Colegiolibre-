@@ -1,1 +1,4 @@
 .admin-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px;margin:20px 0}.admin-shortcuts a{display:grid;gap:6px;background:#fffdfa;color:#382d26;text-decoration:none;border:1px solid #e1d9cd;border-radius:14px;padding:18px 20px}.admin-shortcuts a:first-child{background:#fff2d1}.admin-shortcuts a:hover,.admin-shortcuts a:focus-visible{border-color:#b89767}.admin-shortcuts strong{font-size:1.05rem}.admin-shortcuts span{font-size:.88rem;color:#65584c}
+
+.school-editor[hidden] { display: none; }
+.school-editor[hidden] + .schools-panel { grid-column: 1 / -1; }
