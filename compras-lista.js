@@ -17,7 +17,7 @@
     if (status === "paid") return ["Coordinar retiro", "Acordá el día y el lugar con el vendedor"];
     return ["Sin coordinar", "Pendiente de acordar con el vendedor"];
   }
-  function row(order, product, cancel, seller, names) {
+  function row(order, product, cancel, seller, names, pickups) {
     const tr = node("tr");
     const item = node("td", "purchase-product");
     const photo = node("span", "purchase-photo", "▧");
@@ -54,6 +54,11 @@
       delivery.append(node("strong", "", label));
       if (detail) delivery.append(node("small", "", detail));
     }
+    if (order.status === "paid" && !order.legacy) {
+      const pickup = pickups.get(order.id);
+      if (pickup) window.colegoPickup.mount(delivery,pickup);
+      else delivery.textContent = "Actualizá la página para consultar el retiro.";
+    }
     const actions = node("td", "purchase-actions");
     const link = node("a", "purchase-detail", "Ver detalle");
     link.href = order.legacy ? "/mensajes?id=" + encodeURIComponent(order.conversation_id) : "/compra?id=" + encodeURIComponent(order.id);
@@ -87,6 +92,13 @@
     try {
       roleOrders = (orders ?? await window.colegioLibreTransfers.rpc("list_my_transfer_orders") ?? []).filter(o => o.role === role);
     } catch (_) { failed = true; }
+    const pickups = new Map();
+    const paidIds = roleOrders.filter(o => o.status === "paid").map(o => o.id);
+    if (paidIds.length) {
+      try {
+        for (const item of await window.colegoPickup.read({p_orders:paidIds})) pickups.set(item.order_id,item);
+      } catch { failed = true; }
+    }
     const ids = [...new Set(roleOrders.map(o => o.product_id).filter(Boolean))];
     const products = new Map();
     if (ids.length) {
@@ -133,7 +145,7 @@
     }
     const body = table.createTBody();
     entries.sort((a,b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-    for (const order of entries) body.append(row(order, order.product || products.get(order.product_id), cancel, seller, names));
+    for (const order of entries) body.append(row(order, order.product || products.get(order.product_id), cancel, seller, names, pickups));
     panel.append(table);
   };
 })();

@@ -547,6 +547,7 @@
       return;
     }
 
+    document.getElementById('chat-pickups').hidden = true;
     state.activeConversationId = conversation.id;
     if (pushHistory && new URLSearchParams(location.search).get("id") !== conversation.id) {
       const fromInbox = phoneLayout.matches && document.body.dataset.view === "list";
@@ -1181,6 +1182,32 @@
 
     state.activeMessages = data || [];
     renderMessages(scrollToLatest);
+    void refreshPickups(conversationId);
+  }
+
+  let pickupRequest = 0;
+  async function refreshPickups(conversationId) {
+    const request = ++pickupRequest;
+    const host = document.getElementById("chat-pickups");
+    try {
+      const pickups = await window.colegoPickup.read({p_chat:conversationId});
+      if (request !== pickupRequest || conversationId !== state.activeConversationId) return;
+      host.replaceChildren();
+      for (const pickup of pickups) {
+        const row = document.createElement("div");
+        window.colegoPickup.mount(row,pickup,pickups.length>1);
+        host.append(row);
+      }
+      host.hidden = !pickups.length;
+    } catch {
+      if (request === pickupRequest && conversationId === state.activeConversationId) {
+        const retry = document.createElement("button");
+        retry.textContent = "Reintentar consulta de retiro";
+        retry.onclick = () => refreshPickups(conversationId);
+        host.replaceChildren(retry);
+        host.hidden = false;
+      }
+    }
   }
 
   async function markConversationRead(conversationId) {
@@ -1292,6 +1319,7 @@
   function renderEmptyChat(
     message = "Acá vas a ver los mensajes del chat."
   ) {
+    document.getElementById("chat-pickups").hidden = true;
     state.renderedConversationId = null;
     if (!state.activeConversationId) document.body.dataset.view = "list";
     elements.chatAvatar.hidden = true;

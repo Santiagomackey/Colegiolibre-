@@ -1,0 +1,13 @@
+.pickup-summary {display:block;font-size:.88rem;overflow-wrap:anywhere}
+.pickup-summary[data-state=pending] {color:#80551a}
+.pickup-summary[data-state=confirmed] {color:#276237}
+.pickup-action,.pickup-dialog button {border:1px solid #decfc1;border-radius:9px;padding:7px 12px;background:#fff9ed;color:#38251f;cursor:pointer;font:600 .88rem system-ui}
+.pickup-action {margin-top:4px}
+.pickup-dialog {width:min(420px,92vw);border:1px solid #decfc1;border-radius:16px;padding:22px;background:#fffcf8;color:#38251f}
+.pickup-dialog::backdrop {background:#30241c66}
+.pickup-dialog h2 {font-size:1.25rem}
+.pickup-dialog form,.pickup-dialog label {display:grid;gap:8px}
+.pickup-dialog form {margin-top:16px}
+.pickup-dialog input {box-sizing:border-box;min-width:0;width:100%;padding:10px;font:inherit;border:1px solid #d6c5b9;border-radius:8px}
+.pickup-dialog form button {background:#ffca45;min-height:42px}
+#chat-pickups {max-height:16vh;overflow:auto}
