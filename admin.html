@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script src="./preferences.js?v=20261110-release35f"></script>
-    <title>Administrador de colegios | ColeGo</title>
+    <title>Panel general | ColeGo</title>
     <link rel="icon" type="image/svg+xml" href="/images/colego-favicon.svg?v=larger20261121" />
     <meta
       name="description"
@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="./opening.css?v=20261109-release25" />
 <link rel="stylesheet" href="/ui-consistency.css?v=20261109-release25">
 <link rel="stylesheet" href="/chrome-theme.css?v=20261109-nav-language">
-<link rel="stylesheet" href="/site-header.css?v=app-footer-1"></head>
+<link rel="stylesheet" href="/site-header.css?v=app-footer-1"><link rel="stylesheet" href="/admin-workspace.css?v=1"></head>
   <body>
 <div id="cl-opening" role="status" aria-label="Abriendo ColeGo"><img src="/images/colego-logo.svg" alt="ColeGo" width="851" height="293"><span>Abriendo ColeGo…</span></div>
 <script src="/opening.js?v=20261109-release25"></script>
@@ -38,7 +38,7 @@
         </a>
 
         <nav class="admin-header__actions" aria-label="Acciones del administrador">
-          <a href="/instituciones-admin">Portales institucionales</a>
+          <a href="/instituciones-admin">Bandeja de instituciones</a>
           <a href="/">Ver sitio</a>
           <button id="admin-logout" type="button">Cerrar sesión</button>
         </nav>
@@ -58,10 +58,10 @@
       <div id="admin-dashboard" hidden>
         <section class="admin-intro">
           <div>
-            <p class="admin-kicker">Panel privado</p>
-            <h1>Colegios y códigos</h1>
+            
+            <h1>Panel general</h1>
             <p>
-              Creá comunidades escolares con un código único generado automáticamente.
+              Gestioná solicitudes, permisos y el directorio de colegios.
             </p>
           </div>
 
@@ -72,6 +72,11 @@
           </div>
         </section>
 
+        <nav class="admin-shortcuts" aria-label="Gestión de instituciones">
+          <a href="/instituciones-admin#revision"><strong>Verificar solicitudes</strong><span>Revisar representantes y CUE →</span></a>
+          <a href="/instituciones-admin#asignacion"><strong>Asignar administradores</strong><span>Ver pagos acreditados →</span></a>
+          <a href="/instituciones-admin#permisos"><strong>Gestionar permisos</strong><span>Consultar accesos por colegio →</span></a>
+        </nav>
         <section class="metrics-grid" aria-label="Resumen administrativo">
           <article class="metric-card">
             <span>Colegios</span>

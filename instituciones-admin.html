@@ -8,69 +8,28 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./instituciones-admin.css?v=paid-roles-2">
-  <link rel="stylesheet" href="/global-search.css?v=20261109-release25">
-<link rel="stylesheet" href="./opening.css?v=20261109-release25" />
-<link rel="stylesheet" href="/ui-consistency.css?v=20261109-release25">
-<link rel="stylesheet" href="/chrome-theme.css?v=20261109-nav-language">
-<link rel="stylesheet" href="/site-header.css?v=app-footer-1"></head>
-<body>
-<div id="cl-opening" role="status" aria-label="Abriendo ColeGo"><img src="/images/colego-logo.svg" alt="ColeGo" width="851" height="293"><span>Abriendo ColeGo…</span></div>
-<script src="/opening.js?v=20261109-release25"></script>
-  <header class="ia-topbar">
-    <a href="/">ColeGo</a>
-    <span>Administración de instituciones</span>
-    <a href="/admin">Volver al panel general</a>
-  </header>
-
-  <main class="ia-shell">
-    <section class="ia-hero">
-      <div>
-        <span class="ia-kicker">ColeGo INSTITUCIONES</span>
-        <h1>Administración de colegios</h1>
-        <p>Revisá a los representantes y gestioná los permisos de cada colegio.</p>
-      </div>
-      <div class="ia-metric"><strong id="active-count">0</strong><span>portales activos</span></div>
-    </section>
-
-    <section class="ia-layout" id="admin-content" hidden>
-      <section class="ia-card"><h2>Pagos acreditados · Asignar administrador</h2>
-        <p>Revisá el colegio y el correo de la cuenta que hizo la compra. Al asignar el rol, esa persona podrá personalizar su portal.</p>
-        <div class="ia-list" id="paid-assignments"></div><p role="status" id="assignment-feedback"></p>
-      </section>
-      <section class="ia-card role-panel">
-        <h2>Administradores de colegio</h2>
-        <p>Elegí un portal activo y asigná una cuenta registrada para que pueda personalizarlo.</p>
-        <label>Colegio <select id="role-school"></select></label>
-        <form id="role-form"><label>Correo confirmado de la cuenta <input type="email" name="email" required maxlength="254"></label>
-          <button type="submit">Asignar administrador</button></form>
-        <ul id="role-list" aria-label="Administradores asignados"></ul>
-        <p role="status" id="role-status"></p>
-      </section>
-      <section class="ia-card ia-request-card">
-        <header><span>ALTAS INSTITUCIONALES</span><h2>Solicitudes pendientes</h2></header>
-        <p class="ia-intro">Contrastá el CUE con el registro del colegio y confirmá el nombre y el cargo con la institución antes de aprobar el pago.</p>
-        <a class="ia-share" href="/solicitar-portal" target="_blank" rel="noopener">Abrir formulario para colegios ↗</a>
-        <div class="ia-list ia-request-list" id="requests-list"></div>
-        <p class="ia-status" id="request-status" role="status"></p>
-      </section>
-
-      <section class="ia-card ia-list-card">
-        <header><span>RED ACTUAL</span><h2>Instituciones</h2></header>
-        <h3>Aprobadas, pendientes de pago</h3><div class="ia-list" id="approved-unpaid"></div><h3>Portales activos</h3><div class="ia-list" id="schools-list"></div>
-      </section>
-    </section>
-
-    <section class="ia-blocked" id="admin-blocked">
-      <h2>Acceso administrativo requerido</h2>
-      <p>Iniciá sesión con una cuenta administradora de ColeGo para gestionar instituciones.</p>
-      <a href="/login?next=/instituciones-admin">Iniciar sesión</a>
-    </section>
-  </main>
-
-  <script src="./vendor/supabase.js?v=20261109-release25"></script>
-  <script src="./supabase.js?v=20261110-recovery31"></script>
-  <script src="./instituciones-admin.js?v=roles-1"></script>
-  <script src="/global-search.js?v=20261109-release25"></script>
-</body>
-</html>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="/instituciones-admin.css?v=workspace-1">
+</head><body>
+<header class="bar"><a href="/"><img src="/images/colego-header-palette.webp" alt="ColeGo"></a><span>Administración</span><a href="/admin">Panel general ↗</a></header>
+<main><section id="admin-blocked"><h1>Administración de colegios</h1><p>Ingresá con tu cuenta de administrador general.</p><a href="/login?next=/instituciones-admin">Iniciar sesión</a></section>
+<div id="admin-content" class="workspace" hidden>
+<aside><h2>Colegios</h2><nav aria-label="Bandejas de instituciones"><a href="#revision" data-view-link="revision">Por verificar <span id="count-revision">…</span></a>
+<a href="#pagos" data-view-link="pagos">Pendientes de pago <span id="count-pagos">…</span></a>
+<a href="#asignacion" data-view-link="asignacion">Por asignar <span id="count-asignacion">…</span></a>
+<a href="#portales" data-view-link="portales">Portales activos <span id="count-portales">…</span></a>
+<a href="#permisos" data-view-link="permisos">Administradores</a></nav><a class="back" href="/solicitar-portal">Ver formulario de alta ↗</a></aside>
+<div class="desk"><div class="desk-head"><div><a href="/admin">Panel general</a> / Instituciones<h1 id="view-title">Por verificar</h1></div><button id="refresh-institutions" type="button">Actualizar</button></div>
+<label id="filter-label">Buscar en esta vista<input type="search" id="filter-institutions" placeholder="Colegio, correo o código"></label>
+<section data-view="revision"><p>Contrastá el CUE y confirmá el cargo con el colegio antes de habilitar el pago.</p>
+<div class="records" id="requests-list"></div><p id="request-status" role="status"></p></section>
+<section data-view="pagos" hidden><p>Solicitudes aprobadas que esperan la acreditación del pago.</p><div class="records" id="approved-unpaid"></div></section>
+<section data-view="asignacion" hidden><p>Verificá el correo de la cuenta que pagó antes de asignarle el colegio.</p><div class="records" id="paid-assignments"></div><p id="assignment-feedback" role="status"></p></section>
+<section data-view="portales" hidden><p><span id="active-count">…</span> portales activos</p><div class="records" id="schools-list"></div></section>
+<section data-view="permisos" hidden><p>Consultá quién puede personalizar cada portal o asigná una cuenta confirmada.</p>
+<label>Colegio<select id="role-school"></select></label><ul id="role-list"></ul>
+<form id="role-form"><label>Correo confirmado de la cuenta<input type="email" required name="email" maxlength="254"></label><button>Asignar administrador</button></form><p id="role-status" role="status"></p></section>
+<p id="no-results" role="status" hidden>No hay coincidencias en esta vista.</p><p role="status" id="refresh-feedback"></p>
+</div></div></main>
+<script src="/vendor/supabase.js?v=20261109-release25"></script><script src="/supabase.js?v=20261110-recovery31"></script>
+<script src="/instituciones-admin.js?v=workspace-1"></script></body></html>

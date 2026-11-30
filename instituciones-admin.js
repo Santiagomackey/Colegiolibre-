@@ -51,6 +51,49 @@
     }
   }
 
+  const panels = Array.from(content.querySelectorAll('[data-view]'));
+  const viewLinks = Array.from(content.querySelectorAll('[data-view-link]'));
+  const search = document.getElementById('filter-institutions');
+  const refresh = document.getElementById('refresh-institutions');
+  const lists = {revision:requestsList,pagos:document.getElementById('approved-unpaid'),asignacion:document.getElementById('paid-assignments'),portales:list};
+  const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  let view;
+  function applyFilter() {
+    const records = lists[view];
+    const query = normalize(search.value.trim());
+    let matches = 0;
+    if (records) for (const row of records.querySelectorAll('article,[data-record]')) {
+      row.hidden = !normalize(row.textContent).includes(query);
+      if (!row.hidden) matches++;
+    }
+    document.getElementById('no-results').hidden = !records || !query || matches>0 || !records.querySelector('article,[data-record]');
+  }
+  function showView() {
+    const link=viewLinks.find(item=>item.hash===location.hash) || viewLinks[0];
+    view=link.dataset.viewLink;
+    for (const item of viewLinks) {
+      if (item===link) item.setAttribute('aria-current','page'); else item.removeAttribute('aria-current');
+    }
+    for (const panel of panels) panel.hidden=panel.dataset.view!==view;
+    document.getElementById('view-title').textContent=link.firstChild.textContent.trim();
+    document.getElementById('filter-label').hidden=!lists[view];
+    search.value=''; applyFilter();
+  }
+  function updateCounts() {
+    for (const [name,container] of Object.entries(lists)) {
+      if (container.dataset.loaded) document.getElementById('count-'+name).textContent=container.dataset.loaded==='error'?'—':container.querySelectorAll('article,[data-record]').length;
+    }
+    applyFilter();
+  }
+  for (const container of Object.values(lists)) new MutationObserver(updateCounts).observe(container,{childList:true,attributes:true,attributeFilter:['data-loaded']});
+  window.addEventListener('hashchange',showView);
+  search.addEventListener('input',applyFilter);
+  refresh.onclick=async()=>{
+    refresh.disabled=true;
+    try {await Promise.all([renderRequests(),renderApproved(),renderAssignments(),renderSchools()]);}
+    finally {refresh.disabled=false;}
+  };
+  showView();
   init();
 
   async function init() {
@@ -64,6 +107,7 @@
     var response = await client.from("institution_requests")
       .select("*").eq("status", "pending")
       .order("created_at", { ascending: true });
+    requestsList.dataset.loaded=response.error?'error':'ok';
     requestsList.replaceChildren();
     if (response.error) { requestStatus.textContent="No pudimos cargar las solicitudes."; return; }
     (response.data || []).forEach(function (request) {
@@ -124,10 +168,12 @@
     const container=document.getElementById('approved-unpaid');
     const {data,error}=await client.from('institution_requests').select('official_school_name,representative_name,contact_email')
       .eq('status','approved').is('activated_at',null).order('reviewed_at',{ascending:false});
+    container.dataset.loaded=error?'error':'ok';
     container.replaceChildren();
     if (error || !data.length) container.textContent=error?'No pudimos consultar las aprobaciones.':'No hay aprobaciones pendientes de pago.';
     for (const row of data || []) {
       const line=document.createElement('p');
+      line.dataset.record='';
       line.textContent=[row.official_school_name,row.representative_name,row.contact_email].filter(Boolean).join(' · ');
       container.append(line);
     }
@@ -136,6 +182,7 @@
     const list=document.getElementById('paid-assignments');
     const feedback=document.getElementById('assignment-feedback');
     const {data,error}=await client.rpc('pending_paid_school_admins');
+    list.dataset.loaded=error?'error':'ok';
     list.replaceChildren();
     if (error || !data.length) list.textContent=error?'No pudimos consultar los pagos.':'No hay pagos pendientes de asignación.';
     for (const row of data || []) {
@@ -183,7 +230,8 @@
       roles.replaceChildren();
       roleStatus.textContent = result.error ? "No se pudieron cargar los colegios." : "Todavía no hay portales activos.";
     }
-    activeCount.textContent = String(active.length);
+    list.dataset.loaded=result.error?'error':'ok';
+    activeCount.textContent = result.error?'—':String(active.length);
     list.replaceChildren();
 
     active.forEach(function (school) {
@@ -207,7 +255,7 @@
       list.appendChild(item);
     });
     if (!active.length) {
-      list.innerHTML = "<p>No hay portales institucionales activos todavía.</p>";
+      list.textContent=result.error?"No pudimos cargar los portales.":"No hay portales institucionales activos todavía.";
     }
   }
 })();
