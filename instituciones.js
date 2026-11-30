@@ -104,6 +104,7 @@
       updateAddress();
       if (currentUser) {
         bind();
+        form.elements.account_email.value = currentUser.email || '';
         form.elements.contact_email.value = currentUser.email || "";
       }
       return;
@@ -393,13 +394,13 @@
     if (plan.active && !editor) {
       showPaymentReturn("Pago acreditado", request.status === "pending"
         ? "Estamos verificando tu representación del colegio. Cuando esté confirmada podrás abrir el editor desde esta página."
-        : "Consultá con soporte sobre el acceso a este colegio.");
+        : "ColeGo debe asignar el permiso de administrador a tu cuenta registrada.");
       return;
     }
     const waiting = plan.enabled && ["pending","authorized"].includes(plan.status);
     showPaymentReturn(
       waiting ? "Estamos verificando el pago" : "Suscripción institucional",
-      waiting ? "El editor se habilita cuando Mercado Pago confirma la acreditación."
+      waiting ? "Una vez acreditado el pago, ColeGo podrá asignar el administrador."
         : "Revisá el estado de tu solicitud para continuar."
     );
     if (!waiting) return;
@@ -448,6 +449,11 @@
       }
       const editor = plan.active && editorLink(plan.portalPath);
       if (editor) controls.append(editor);
+      else if (plan.active) {
+        const note=document.createElement('small');
+        note.textContent='Plan pago. Para administrar el colegio necesitás la asignación del superadmin.';
+        controls.append(note);
+      }
       if (!plan.enabled) {
         const help = document.createElement("small");
         help.textContent = "La contratación a través de Mercado Pago todavía no está disponible.";

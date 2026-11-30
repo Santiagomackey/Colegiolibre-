@@ -60,7 +60,8 @@ export default async function handler(req, res) {
       return send(res,200,{status:'cancelled'});
     }
     if (request.status !== 'approved' || access.manager === undefined) throw fail(403, 'La solicitud debe estar aprobada antes de pagar.');
-    return send(res,200,{ init_point:await beginSubscription(cfg,request,school,user,req.body?.cycle || request.billing_cycle,stored) });
+    if (!user.email || !user.email_confirmed_at) throw fail(403,'Confirmá el correo de tu cuenta para pagar.');
+    return send(res,200,{ init_point:await beginSubscription(cfg,{...request,contact_email:user.email},school,user,req.body?.cycle || request.billing_cycle,stored) });
   } catch (error) {
     return send(res,error.status || 503,{ error:error.status ? error.message : 'No pudimos completar la solicitud. Volvé a intentar.' });
   }

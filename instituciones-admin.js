@@ -57,7 +57,7 @@
     if (!api || !client || !(await api.isAdminUser())) return;
     blocked.hidden = true;
     content.hidden = false;
-    await Promise.all([renderRequests(),renderApproved(),renderSchools()]);
+    await Promise.all([renderRequests(),renderApproved(),renderAssignments(),renderSchools()]);
   }
 
   async function renderRequests() {
@@ -117,7 +117,7 @@
       action === "approve"
         ? "Solicitud aprobada. El representante puede consultar el estado y continuar con su suscripción."
         : "Solicitud rechazada.";
-    await Promise.all([renderRequests(),renderApproved(),renderSchools()]);
+    await Promise.all([renderRequests(),renderApproved(),renderAssignments(),renderSchools()]);
   }
 
   async function renderApproved() {
@@ -130,6 +130,39 @@
       const line=document.createElement('p');
       line.textContent=[row.official_school_name,row.representative_name,row.contact_email].filter(Boolean).join(' · ');
       container.append(line);
+    }
+  }
+  async function renderAssignments() {
+    const list=document.getElementById('paid-assignments');
+    const feedback=document.getElementById('assignment-feedback');
+    const {data,error}=await client.rpc('pending_paid_school_admins');
+    list.replaceChildren();
+    if (error || !data.length) list.textContent=error?'No pudimos consultar los pagos.':'No hay pagos pendientes de asignación.';
+    for (const row of data || []) {
+      const card=document.createElement('article');
+      card.className='ia-request';
+      const details=document.createElement('span');
+      const title=document.createElement('strong');
+      title.textContent=row.school_name;
+      const email=document.createElement('small');
+      email.textContent='Cuenta registrada: '+row.account_email;
+      const contact=document.createElement('em');
+      contact.textContent=[row.representative,'Contacto institucional: '+row.contact_email].filter(Boolean).join(' · ');
+      details.append(title,email,contact);
+      const grant=document.createElement('button');
+      grant.textContent=row.email_confirmed?'Asignar admin del colegio':'Correo pendiente de confirmación';
+      grant.disabled=!row.email_confirmed;
+      grant.onclick=async()=>{
+        if (!confirm('¿Asignar a '+row.account_email+' como administrador de '+row.school_name+'?')) return;
+        grant.disabled=true;
+        try {
+          const result=await client.rpc('assign_paid_school_admin',{p_request:row.request_id,p_email:row.account_email});
+          if (result.error) throw result.error;
+          feedback.textContent='Administrador asignado a '+row.school_name+'.';
+          await Promise.all([renderAssignments(),renderSchools()]);
+        } catch(err){feedback.textContent=err.message;grant.disabled=false;}
+      };
+      card.append(details,grant);list.append(card);
     }
   }
   async function renderSchools() {
