@@ -109,7 +109,19 @@ img {
 }
 
 .admin-brand img {
-  width: 190px;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 142px;
+  max-height: 37px;
+  object-fit: contain;
+}
+
+@media (max-width: 700px) {
+  .admin-brand img {
+    max-width: 116px;
+    max-height: 30px;
+  }
 }
 
 .admin-brand span {
@@ -809,10 +821,6 @@ img {
 @media (max-width: 520px) {
   .admin-shell {
     width: min(calc(100% - 20px), var(--page-width));
-  }
-
-  .admin-brand img {
-    width: 155px;
   }
 
   .admin-brand span {
