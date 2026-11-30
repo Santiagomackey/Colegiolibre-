@@ -230,26 +230,41 @@ html[data-native-app] .materials-footer { display: none; }
   .school-bubble svg {width:16px;height:16px}
   .materials-hero h1 {font-size:clamp(1.65rem,6vw,2.15rem)}
   .materials-hero p {margin:8px 0 16px}
-  .materials-panels {margin-top:28px;gap:0}
+  .materials-panels {margin-top:24px;gap:12px}
   .materials-card {
-    padding:18px 2px 8px;
-    border:0;
-    border-top:1px solid var(--border);
-    border-radius:0;
-    background:transparent;
+    padding:18px 18px 10px;
+    border:1px solid #e6ded7;
+    border-radius:20px;
+    background:#fffdfa;
+    box-shadow:0 3px 12px rgb(68 43 27 / 5%);
   }
-  .materials-card h2 {margin-bottom:6px}
-  .materials-card .materials-link {margin-top:2px;font-size:.92rem}
-  .materials-request > button {background:transparent;text-align:start}
-  .materials-request > button[aria-pressed="true"] {background:var(--sky)}
-  .materials-card--requests .materials-row {padding-inline:0;background:transparent;border-radius:0}
-  .materials-sell {margin-top:14px;padding:16px;border:0;border-radius:15px}
+  .materials-card--requests {
+    background:linear-gradient(115deg,#e3f2f4,#f4fafa);
+    border-color:#d4e7ea;
+    box-shadow:none;
+  }
+  .materials-card h2 {margin:0 0 7px;font-size:1.16rem;line-height:1.25}
+  .materials-card [aria-live] {line-height:1.45}
+  .materials-card .materials-link {
+    margin-top:4px;gap:8px;color:#48362d;font-size:.9rem;font-weight:650;text-decoration:none;
+  }
+  .materials-link::after {
+    content:"";width:7px;height:7px;border:solid currentColor;border-width:1.5px 1.5px 0 0;
+    transform:rotate(45deg);
+  }
+  .materials-request > button[aria-pressed="true"] {background:#fff;border-color:#6da5b0}
+  .materials-sell {
+    margin-top:16px;padding:18px;gap:12px;border:1px solid #efddb2;border-radius:20px;
+    background:linear-gradient(120deg,#fff7e5,#fff0c5);
+  }
+  .materials-sell h2 {font-size:1.18rem}
+  .materials-sell p {font-size:.95rem;line-height:1.45}
   .school-plan-banner {
-    margin:24px 0 0;padding:0;gap:6px 10px;border:0;border-radius:0;
-    background:transparent;align-items:start;max-width:none;
+    margin:14px 0 0;padding:13px 15px 7px;gap:4px 10px;border-radius:16px;
+    background:#faf8f5;align-items:start;max-width:none;
   }
-  .school-plan-banner > svg {background:transparent;color:#79584b}
-  .school-plan-action {grid-column:2;justify-content:flex-start;flex-wrap:wrap;gap:4px 14px}
+  .school-plan-banner > svg {background:#efe9e2;color:#6c5141;border-radius:10px}
+  .school-plan-action {grid-column:2;justify-content:flex-start;flex-wrap:wrap;gap:2px 14px}
   .school-plan-action a {padding:0;background:transparent;text-decoration:underline;text-underline-offset:.2em}
 
   .materials-footer {display:none}
