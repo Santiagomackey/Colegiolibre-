@@ -239,7 +239,7 @@
     tab.addEventListener('click',() => selectTab(tab));
     tab.addEventListener('keydown',event => {
       const index = tabs.indexOf(tab);
-      const next = {ArrowRight:(index+1)%tabs.length,ArrowLeft:(index+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
+      const next = {ArrowDown:(index+1)%tabs.length,ArrowUp:(index+tabs.length-1)%tabs.length,ArrowRight:(index+1)%tabs.length,ArrowLeft:(index+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
       if (next === undefined) return;
       event.preventDefault();
       selectTab(tabs[next]);
@@ -470,7 +470,7 @@
       $('#edit-'+kind).replaceChildren();
       for (const item of portal.draft[kind] || []) addRow(kind,item);
     }
-    selectTab(tabs[0]);
+    selectTab(document.getElementById('tab-appearance'));
   }
 
   async function load() {
