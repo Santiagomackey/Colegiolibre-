@@ -124,6 +124,18 @@
     elements.adminGateAction.hidden = false;
   }
 
+  async function refreshInstitutionCounts() {
+    const label = document.getElementById("institution-counts");
+    const [pending, assignments] = await Promise.all([
+      client.from("institution_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
+      client.rpc("pending_paid_school_admins", {}, { count: "exact", head: true })
+    ]);
+    label.textContent = pending.error || assignments.error
+      ? "Conteo no disponible"
+      : `${pending.count} por revisar · ${assignments.count} por asignar`;
+    label.hidden = false;
+  }
+
   async function loadDashboard() {
     if (state.loading) return;
 
@@ -157,7 +169,7 @@
       }
 
       renderMetrics(allSchools.count, activeSchools.count);
-      await loadSchoolResults();
+      await Promise.all([loadSchoolResults(), refreshInstitutionCounts()]);
       renderTechnicalErrors(errorsResult.error);
     } catch (error) {
       console.error("Error cargando el administrador:", error);
