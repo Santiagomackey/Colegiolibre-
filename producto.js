@@ -636,7 +636,115 @@ async function loadFavoriteCount(id) {
   }
 }
 
+function bundleIsbn(text) {
+  const candidate = String(text || "").match(/(?:^|[^0-9])((?:97[89][ -]?)?(?:\d[ -]?){9}[\dX])(?=$|[^0-9X])/i);
+  if (!candidate) return "";
+  const isbn = candidate[1].replace(/[ -]/g,"").toUpperCase();
+  if (isbn.length === 10) {
+    const sum = [...isbn].reduce((total,char,i) => total + (char === "X" ? 10 : Number(char)) * (10-i),0);
+    if (sum % 11) return "";
+    return isbn13("978" + isbn.slice(0,9));
+  }
+  return isbn === isbn13(isbn.slice(0,12)) ? isbn : "";
+}
+
+function isbn13(prefix) {
+  const sum = [...prefix].reduce((total,char,i) => total + Number(char) * (i % 2 ? 3 : 1),0);
+  return prefix + (10 - sum % 10) % 10;
+}
+
+function bundleTitleWords(text) {
+  return String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+    .replace(/\bisbn(?:-1[03])?\s*:?\s*(?:[\dx][ -]?){10,13}/g," ")
+    .replace(/\b\d+[.ªº°aer]*\s*edicion\b/g," ")
+    .split(/[^a-z0-9]+/).filter(word => word && !["el","la","los","las","de","del","y","libro","libros"].includes(word));
+}
+
+function compareBundle(lines, requests) {
+  const pairs = [];
+  lines.forEach((line,i) => {
+    const have = bundleIsbn(line);
+    const words = new Set(bundleTitleWords(line));
+    requests.forEach((request,j) => {
+      const want = bundleIsbn(request.match_isbn || request.title);
+      const terms = bundleTitleWords(request.query || request.title);
+      if (have && want && have !== want) return;
+      if (want && have === want) pairs.push({i,j,score:1000,label:"Coincide el ISBN"});
+      else if (terms.some(term => /[a-z]/.test(term)) && terms.every(term => words.has(term))) {
+        const edition = request.match_edition;
+        pairs.push({i,j,score:Math.min(900,terms.length),label:edition ?
+          "Coincide el título · confirmar edición: " + edition : "Coincide el título · edición por confirmar"});
+      }
+    });
+  });
+  const matches = new Map(), used = new Set();
+  for (const pair of pairs.sort((a,b) => b.score-a.score)) {
+    if (!matches.has(pair.i) && !used.has(pair.j)) { matches.set(pair.i,pair.label); used.add(pair.j); }
+  }
+  return matches;
+}
+
+async function renderBundleComparison(product) {
+  const container = document.getElementById("bundle-comparison");
+  container.replaceChildren();
+  container.hidden = !product.bundle_contents || product.user_id === currentUser?.id;
+  if (container.hidden) return;
+  const summary = document.createElement("summary");
+  summary.textContent = "Ver qué me sirve de este lote";
+  const body = document.createElement("div");
+  container.append(summary,body);
+  if (!currentUser) {
+    const link = document.createElement("a");
+    link.href = "/login?next="+encodeURIComponent(location.pathname+location.search);
+    link.textContent = "Iniciá sesión para comparar con tus pedidos";
+    body.append(link);
+    return;
+  }
+  body.textContent = "Consultando tus pedidos…";
+  try {
+    const requests = [];
+    for (let offset=0; ;offset+=100) {
+      const {data,error} = await window.colegioLibreSupabase.from("wanted_posts")
+        .select("id,title,query,match_isbn,match_edition").eq("user_id",currentUser.id)
+        .eq("status","active").eq("match_paused",false).order("id").range(offset,offset+99);
+      if (error) throw error;
+      if (!body.isConnected) return;
+      requests.push(...data);
+      if (data.length < 100) break;
+    }
+    body.replaceChildren();
+    if (!requests.length) {
+      body.append("Todavía no tenés pedidos activos. ");
+      const link = document.createElement("a");
+      link.href = "/busco"; link.textContent = "Cargar mi lista"; body.append(link);
+      return;
+    }
+    const lines = product.bundle_contents.split("\n").filter(Boolean);
+    const matches = compareBundle(lines,requests);
+    summary.textContent = matches.size === 0 ? "Este lote no coincide con tus pedidos" :
+      matches.size === 1 ? "1 material del lote coincide con tu lista" : matches.size+" materiales del lote coinciden con tu lista";
+    for (const matched of [true,false]) {
+      const items = lines.map((line,i) => ({line,match:matches.get(i)})).filter(item => Boolean(item.match) === matched);
+      if (!items.length) continue;
+      const heading = document.createElement("strong");
+      heading.textContent = matched ? "Coincidencias con tus pedidos" : "Otros materiales del lote";
+      const list = document.createElement("ul");
+      for (const item of items) {
+        const li = document.createElement("li"); li.textContent = item.line;
+        if (item.match) { const note=document.createElement("small");note.textContent=item.match;li.append(note); }
+        list.append(li);
+      }
+      body.append(heading,list);
+    }
+  } catch {
+    body.textContent = "No pudimos consultar tus pedidos. ";
+    const retry=document.createElement("button");retry.type="button";retry.textContent="Reintentar";
+    retry.onclick=()=>renderBundleComparison(product);body.append(retry);
+  }
+}
+
 function renderProduct(product) {
+  void renderBundleComparison(product);
   document.title = `ColeGo | ${product.title}`;
   updateProductSeo(product);
 
