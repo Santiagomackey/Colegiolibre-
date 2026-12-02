@@ -37,7 +37,7 @@
    }
    if(!id&&productId){
     const {data,error}=await window.colegioLibreSupabase.from('products')
-     .select('id,title,price,status,moderation_status,user_id').eq('id',productId).maybeSingle();
+     .select('id,title,price,status,moderation_status,user_id,bundle_contents').eq('id',productId).maybeSingle();
     if(error)throw error;
     if(!data||!data.user_id||!Number.isFinite(Number(data.price))||Number(data.price)<=0||
        (data.status||'available')!=='available'||(data.moderation_status||'approved')!=='approved'){
@@ -114,6 +114,7 @@
   add(review,'h1','',T.text('Revisá tu compra','Review your purchase'));
   add(review,'p','',product.title).dataset.noTranslate='';
   add(review,'strong','pay-total',T.money(product.price));
+  if(product.bundle_contents)add(review,'p','pay-muted',T.text('Lote completo · una sola reserva y un solo retiro.','Full bundle · one reservation and one pickup.'));
   add(review,'span','pay-price-note',T.text('Total del producto · ARS','Item total · ARS'));
   const details=add(review,'dl','pay-details pay-review-details');
   add(details,'dt','',T.text('Pago','Payment'));

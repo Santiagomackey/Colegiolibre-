@@ -89,6 +89,12 @@ const sizeSelect = document.querySelector("#talle-producto");
 const priceInput = document.querySelector("#precio");
 const locationSelect = document.querySelector("#ubicacion");
 const otherLocationInput = document.querySelector("#ubicacion-otro");
+const bundleToggle = document.querySelector("#bundle-toggle");
+const bundleContents = document.querySelector("#bundle-contents");
+function updateBundleFields() {
+  document.querySelector("#bundle-fields").hidden = !bundleToggle.checked;
+  document.querySelector('label[for="precio"]').textContent = bundleToggle.checked ? "Precio total del lote" : "Precio";
+}
 const descriptionInput = document.querySelector("#descripcion");
 const conditionSelect = document.querySelector("#estado-producto");
 
@@ -441,6 +447,9 @@ function populateFormForEditing(product) {
   document.getElementById("book-edition").value = product.book_edition || "";
   document.getElementById("book-isbn").value = product.isbn || "";
   priceInput.value = product.price ?? "";
+  bundleContents.value = product.bundle_contents || "";
+  bundleToggle.checked = Boolean(product.bundle_contents);
+  updateBundleFields();
   descriptionInput.value = product.description || "";
 
   const matchingLocation = Array.from(locationSelect.options).some(
@@ -505,6 +514,7 @@ function bindHeaderNavigation() {
 }
 
 function bindPreviewEvents() {
+  bundleToggle.addEventListener("change", () => { updateBundleFields(); updatePreview(); });
   titleInput.addEventListener("input", updatePreview);
   priceInput.addEventListener("input", updatePreview);
   descriptionInput.addEventListener("input", () => {
@@ -771,7 +781,7 @@ function syncPreviewVisibility() {
 function updatePreview() {
   syncPreviewVisibility();
   previewTitle.textContent = titleInput.value.trim() || defaultContent.title;
-  previewPrice.textContent = formatPrice(priceInput.value);
+  previewPrice.textContent = (bundleToggle.checked ? "Lote completo · " : "") + formatPrice(priceInput.value);
   previewLocation.textContent = getFinalLocation();
 
   const conditionValue = getSelectedCondition();
@@ -940,6 +950,9 @@ function resetFormState() {
   locationSelect.value = publishState.defaultLocation || "otro";
   otherLocationInput.hidden = true;
   otherLocationInput.value = "";
+  bundleToggle.checked = false;
+  bundleContents.value = "";
+  updateBundleFields();
   descriptionInput.value = "";
   clearObjectUrls();
   imageSlots.length = 0;
@@ -1073,6 +1086,13 @@ async function handleSubmit(event) {
       return;
     }
 
+    const materials = bundleToggle.checked ? bundleContents.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean) : [];
+    if (bundleToggle.checked && (materials.length < 2 || materials.length > 30 || materials.some(line => line.length < 2 || line.length > 120))) {
+      showToast("Incluí entre 2 y 30 materiales, uno por línea, de 2 a 120 caracteres cada uno.");
+      bundleContents.focus();
+      return;
+    }
+    if (bundleToggle.checked && !imageSlots.length) { showToast("Agregá una foto del lote completo."); return; }
     const description = descriptionInput.value.trim();
     if (description.length < 20) {
       showToast("Agregá una descripción de al menos 20 caracteres.");
@@ -1164,6 +1184,7 @@ async function handleSubmit(event) {
       condition: getSelectedCondition(),
       price: priceValue,
       description: description,
+      bundle_contents: materials.length ? materials.join("\n") : null,
       book_edition: edition || null,
       isbn: isbn || null,
       image_url: imageUrl,

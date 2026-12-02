@@ -180,6 +180,14 @@
             </div>
             <div class="publish-fields-column">
             <div class="field-group field-group--full">
+              <label><input type="checkbox" id="bundle-toggle" aria-controls="bundle-fields" style="width:auto"> Armar un lote</label>
+              <div id="bundle-fields" hidden>
+                <label for="bundle-contents">¿Qué incluye el lote?</label>
+                <textarea id="bundle-contents" rows="4" maxlength="3630" placeholder="Biología 3 – Santillana&#10;Matemática 3 – Kapelusz"></textarea>
+                <small>Escribí un material por línea y agregá una foto del conjunto. Se venden juntos, en una sola compra.</small>
+              </div>
+            </div>
+            <div class="field-group field-group--full">
               <label for="titulo">Título</label>
               <input
                 id="titulo"
@@ -385,7 +393,7 @@
     <script src="./vendor/supabase.js?v=20261109-release25"></script>
 <script src="./supabase.js?v=20261110-recovery31"></script>
 <script src="./telemetry.js?v=20261109-release25"></script>
-<script src="./publicar.js?v=ejemplar-1"></script>
+<script src="./publicar.js?v=material-lots-1"></script>
 <script src="./native-bridge.js?v=account-connect-1"></script>
 <script src="./notifications.js?v=account-connect-1"></script>
     

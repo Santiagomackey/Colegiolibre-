@@ -435,6 +435,7 @@ function normalizeProductRecord(product) {
 
   return {
     ...normalized,
+    bundle_contents: product?.bundle_contents || null,
     book_edition: product?.book_edition,
     isbn: product?.isbn,
     images:
@@ -640,7 +641,16 @@ function renderProduct(product) {
   updateProductSeo(product);
 
   elements.productTitle.textContent = product.title;
-  elements.productPrice.textContent = formatPrice(product.price);
+  elements.productPrice.textContent = formatPrice(product.price) + (product.bundle_contents ? " · Total del lote" : "");
+  const bundle = document.getElementById("bundle-detail");
+  bundle.hidden = !product.bundle_contents;
+  const included = bundle.querySelector("ul");
+  included.replaceChildren();
+  for (const title of (product.bundle_contents || "").split("\n").filter(Boolean)) {
+    const item = document.createElement("li");
+    item.textContent = title;
+    included.append(item);
+  }
   const details = document.getElementById("book-details");
   details.textContent = product.category === "Libros" ? [product.book_edition, product.isbn && "ISBN " + product.isbn].filter(Boolean).join(" · ") : "";
   details.hidden = !details.textContent;

@@ -39,7 +39,7 @@
       });
       card.innerHTML = `<div class="media"><img src="${escape(image)}" alt="" loading="lazy"><span class="badge">${escape(product.condition || 'Usado')}</span></div>
         <div class="body"><h3 data-product-title translate="no">${escape(product.title || 'Producto sin título')}</h3>
-        <p class="price">${price}</p><div class="meta">${escape(labels[product.category] || product.category || 'Otros')} · ${escape(product.school_name || product.location || 'Colegio no especificado')}</div></div>`;
+        <p class="price">${price}${product.bundle_contents ? " · Lote completo" : ""}</p><div class="meta">${escape(labels[product.category] || product.category || 'Otros')} · ${escape(product.school_name || product.location || 'Colegio no especificado')}</div></div>`;
       card.querySelector('img').addEventListener('error', event => {
         event.target.src = '/images/product-placeholder.svg';
       }, { once: true });
@@ -84,7 +84,7 @@
         .eq('status', 'available').or('moderation_status.eq.approved,moderation_status.is.null');
       if (state.q) {
         const value = orPattern(state.q);
-        const columns = ['title', 'description', 'school_name', 'subject', 'subcategory'];
+        const columns = ['title', 'bundle_contents', 'description', 'school_name', 'subject', 'subcategory'];
         query = query.or(columns.map(column => `${column}.ilike.${value}`).join(','));
       }
       if (state.category) query = query.in('category', [state.category, ...Object.keys(labels).filter(key => labels[key] === state.category)]);
