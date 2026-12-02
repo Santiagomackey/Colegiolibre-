@@ -1,0 +1,6 @@
+.ia-request > details, .ib-request > details { flex-basis: 100%; grid-column: 1 / -1; }
+.ia-request:has(> details), .ib-request:has(> details) { flex-wrap: wrap; }
+.ia-request summary, .ib-request summary { cursor: pointer; font-weight: 650; }
+.ia-request details form, .ib-request details form, .ib-request details fieldset, .ia-request details label, .ib-request details label { display: grid; gap: .5rem; min-width: 0; }
+.ia-request details form, .ib-request details form { margin-top: .75rem; }
+.ia-request details :is(select,textarea), .ib-request details input { font: inherit; padding: .55rem; border: 1px solid #ddcec4; border-radius: 8px; min-width: 0; }

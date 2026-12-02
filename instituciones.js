@@ -299,7 +299,48 @@
     }
   }
 
+  const correctionFields = {
+  "submitted_cue": "CUE",
+  "neighborhood": "Barrio",
+  "representative_name": "Nombre del representante",
+  "representative_position": "Cargo del representante",
+  "contact_email": "Correo institucional"
+};
+  function addCorrectionEditor(item, request) {
+    const field = request.correction_field;
+    if (!Object.hasOwn(correctionFields, field)) return;
+    const details = document.createElement("details");
+    details.innerHTML = '<summary>Corregir datos</summary><form><fieldset><legend>Datos de la solicitud</legend></fieldset><button class="ib-pay-button">Reenviar para verificar</button><p role="status"></p></form>';
+    const editor = details.querySelector("form");
+    for (const [key, title] of Object.entries(correctionFields)) {
+      const label = document.createElement("label");
+      label.textContent = title;
+      const input = document.createElement("input");
+      input.name = key;
+      input.value = request[key] || "";
+      input.disabled = key !== field;
+      input.required = key === field;
+      input.type = key === "contact_email" ? "email" : "text";
+      if (key === "submitted_cue") { input.inputMode = "numeric"; input.pattern = "([0-9]{7}|[0-9]{9})"; }
+      label.append(input);
+      editor.querySelector("fieldset").append(label);
+    }
+    editor.onsubmit = async event => {
+      event.preventDefault();
+      const button = editor.querySelector("button");
+      button.disabled = true;
+      try {
+        const {error} = await client.rpc("resubmit_institution_correction",{p_id:request.id,p_version:request.correction_version,p_value:editor.elements[field].value});
+        if (error) throw error;
+        await renderRequests();
+      } catch (error) { editor.querySelector("p").textContent = error.message; }
+      finally { button.disabled = false; }
+    };
+    item.append(details);
+  }
+
   function requestProgress(request, plan) {
+    if (request.status === "needs_correction") return ["Necesita corrección", (correctionFields[request.correction_field] || "Dato a corregir") + " · " + request.correction_note];
     if (request.status === "withdrawn") return ["Cancelada", "La solicitud fue cancelada."];
     if (request.status === "rejected") return ["Rechazada", "La solicitud no fue aprobada."];
     if (plan?.active) {
@@ -360,6 +401,7 @@
         complete.textContent="Completar datos de identificación";
         item.append(complete);
       }
+      if (request.status === "needs_correction") addCorrectionEditor(item, request);
       requestList.appendChild(item);
     });
     if (!requestList.children.length) requestList.textContent = "Todavía no enviaste solicitudes para tu colegio.";

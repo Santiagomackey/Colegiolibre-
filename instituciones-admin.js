@@ -103,6 +103,34 @@
     await Promise.all([renderRequests(),renderApproved(),renderAssignments(),renderSchools()]);
   }
 
+  const correctionFields = {
+  "submitted_cue": "CUE",
+  "neighborhood": "Barrio",
+  "representative_name": "Nombre del representante",
+  "representative_position": "Cargo del representante",
+  "contact_email": "Correo institucional"
+};
+  function addCorrectionForm(item, request) {
+    const details = document.createElement("details");
+    details.innerHTML = '<summary>Pedir corrección</summary><form><label>Campo a corregir<select name="field"></select></label><label>Nota para el directivo<textarea name="note" required maxlength="500" rows="2"></textarea></label><button>Enviar pedido de corrección</button><p role="status"></p></form>';
+    const form = details.querySelector("form");
+    for (const [key, label] of Object.entries(correctionFields)) form.elements.field.add(new Option(label,key));
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const button = form.querySelector("button");
+      button.disabled = true;
+      try {
+        const {error} = await client.rpc("request_institution_correction", {p_id:request.id,p_field:form.elements.field.value,p_note:form.elements.note.value.trim()});
+        if (error) throw error;
+        requestStatus.textContent = "Corrección solicitada. El directivo puede verla en Mis solicitudes.";
+        await renderRequests();
+      } catch (error) {
+        form.querySelector("p").textContent = error.message;
+      } finally { button.disabled = false; }
+    };
+    item.append(details);
+  }
+
   async function renderRequests() {
     var response = await client.from("institution_requests")
       .select("*").eq("status", "pending")
@@ -132,6 +160,7 @@
       item.querySelector('[data-action="reject"]').addEventListener("click", function () {
         void reviewRequest(request.id, "reject");
       });
+      addCorrectionForm(item, request);
       requestsList.appendChild(item);
     });
     if (!requestsList.children.length) {
