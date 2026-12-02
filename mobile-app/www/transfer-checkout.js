@@ -124,6 +124,14 @@
    T.text('Reservá el producto. Una vez confirmado el pago, coordiná la entrega con el vendedor.','Reserve the item. Once payment is confirmed, arrange pickup with the seller.'):mpAvailable?
    T.text('Al continuar, reservás el producto y abrís el checkout de Mercado Pago.','Continue to reserve the item and open Mercado Pago checkout.'):
    T.text('Al continuar, reservás el producto y accedés al alias. Podés cancelar antes de transferir.','Continuing reserves the item and reveals the payment alias. You can cancel before transferring.'));
+  const guidance=add(review,'details','pay-muted');
+  add(guidance,'summary','',T.text('Cómo cuidar tu plata','How to protect your money'));
+  if(mpAvailable){
+   add(guidance,'p','',T.text('Antes de confirmar en Mercado Pago, revisá el vendedor y el importe. Si hay un problema con el pago, abrí la operación en Actividad y consultá las opciones de ayuda.','Before confirming in Mercado Pago, check the seller and amount. For payment issues, open the transaction in Activity to see your help options.'));
+   add(guidance,'a','pay-link',T.text('Ayuda de Mercado Pago','Mercado Pago Help')).href='https://www.mercadopago.com.ar/ayuda';
+  }else{
+   add(guidance,'p','',T.text('Si transferís a un alias, el dinero va directamente al vendedor. Verificá el titular y el importe antes de enviar la plata. ColeGo no retiene el pago ni garantiza su devolución.','When you transfer to an alias, the money goes directly to the seller. Check the account holder and amount before sending. ColeGo does not hold the payment or guarantee a refund.'));
+  }
   const actions=add(review,'div','pay-actions');
   const reserve=button(actions,pickupAvailable?
    T.text('Reservar y continuar al pago','Reserve and continue to payment'):mpAvailable?
