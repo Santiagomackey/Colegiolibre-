@@ -141,6 +141,51 @@
   reserve.disabled=busy;
   add(actions,'a','pay-link',T.text('Volver a la publicación','Back to listing')).href=listingUrl;
  }
+ function addBuyerClaim(head,id){
+  const panel=add(head,'div','pay-actions');
+  const reasons={delivery:'No recibí el producto',item:'El producto no coincide',payment:'Tengo un problema con el pago'};
+  const toggle=button(panel,'Tengo un problema con esta compra',loadClaim,true);
+  const body=add(head,'div','');
+  let opened=false;
+  T.rpc('buyer_purchase_claim',{p_order:id}).then(claim=>{
+   if(claim && !opened && body.isConnected)showClaim(claim);
+  }).catch(()=>{});
+  async function loadClaim(){
+   opened=true;toggle.disabled=true;
+   try{
+    const claim=await T.rpc('buyer_purchase_claim',{p_order:id});
+    body.replaceChildren();
+    if(claim){showClaim(claim);return;}
+    const form=add(body,'form','pay-card');
+    const reasonLabel=add(form,'label','','Motivo del reclamo');
+    const reason=add(reasonLabel,'select','');
+    for(const [value,title] of Object.entries(reasons))add(reason,'option','',title).value=value;
+    const label=add(form,'label','','¿Qué pasó?');
+    const description=add(label,'textarea','');
+    description.required=true;description.maxLength=2000;description.rows=3;
+    const send=add(form,'button','pay-button','Enviar reclamo');send.type='submit';
+    const status=add(form,'p','pay-muted');status.setAttribute('role','status');
+    form.onsubmit=async event=>{
+     event.preventDefault();send.disabled=true;
+     try{
+      const saved=await T.rpc('buyer_purchase_claim',{p_order:id,p_reason:reason.value,p_description:description.value.trim()});
+      showClaim(saved);
+     }catch(error){status.textContent='No pudimos enviar el reclamo. Revisá la descripción y volvé a intentar.';}
+     finally{send.disabled=false;}
+    };
+    toggle.hidden=true;reason.focus();
+   }catch(error){body.textContent='No pudimos consultar el reclamo. Volvé a intentar.';}
+   finally{toggle.disabled=false;}
+  }
+  function showClaim(claim){
+   body.replaceChildren();toggle.hidden=false;toggle.textContent='Actualizar reclamo';
+   add(body,'strong','',claim.reply?'Reclamo respondido':'Reclamo en revisión');
+   add(body,'p','',reasons[claim.reason]);
+   add(body,'p','',claim.description);
+   if(claim.reply){add(body,'strong','','Respuesta de ColeGo');add(body,'p','',claim.reply);}
+   else add(body,'p','pay-muted','ColeGo va a revisar tu pedido. Podés consultar la respuesta acá.');
+  }
+ }
  function render(){
   root.replaceChildren();
   const buyer=order.role==='buyer';
@@ -150,6 +195,7 @@
   if(counterpart){const person=add(head,'p','pay-muted',(buyer?T.text('Vendedor: ','Seller: '):T.text('Comprador: ','Buyer: '))+counterpart);person.dataset.noTranslate='';}
   add(head,'p','pay-order-reference',T.text('Pedido ','Order ')+order.id.slice(0,8));
   add(head,'strong','pay-total',T.money(order.amount));add(head,'span','pay-price-note',(!order.payment_provider||order.payment_provider==='transfer')&&order.status==='payment_pending'&&order.listing_available!==false?T.text('Importe exacto a transferir · ARS','Exact transfer amount · ARS'):T.text('Total del pedido · ARS','Order total · ARS'));
+  if(buyer)addBuyerClaim(head,order.id);
   const steps=add(head,'ol','pay-progress');steps.setAttribute('aria-label',T.text('Estado del pedido','Order status'));
   const pickup=order.payment_provider==='pickup';
   const sequence=['payment_pending','awaiting_confirmation','paid','delivered'];

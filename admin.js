@@ -136,6 +136,45 @@
     label.hidden = false;
   }
 
+  async function loadClaims(offset=0) {
+    const list=document.getElementById("claims-list");
+    const {data,error}=await client.rpc("admin_purchase_claims",{p_offset:offset});
+    list.replaceChildren();
+    const line=(parent,tag,text)=>{
+      const node=document.createElement(tag);
+      node.textContent=text;parent.append(node);return node;
+    };
+    if(error){line(list,"p","No pudimos cargar los reclamos.");line(list,"button","Reintentar").onclick=()=>loadClaims(offset);return;}
+    if(!data.length)line(list,"p",offset?"No hay más reclamos.":"Todavía no hay reclamos de compras.");
+    const reasons={delivery:"No recibió el producto",item:"El producto no coincide",payment:"Problema con el pago"};
+    for(const row of data){
+      const item=line(list,"article","");
+      item.className="technical-error";
+      const info=line(item,"div","");
+      line(info,"h3",row.product);
+      line(info,"small","Pedido "+row.order_id+" · "+({pickup:"Retiro acordado",mercado_pago:"Mercado Pago",transfer:"Transferencia"}[row.payment] || "Pago del pedido"));
+      line(info,"small","Vendedor: "+row.seller_id);
+      line(info,"strong",reasons[row.reason]);
+      line(info,"p",row.description);
+      if(row.reply){line(info,"strong","Respuesta de ColeGo");line(info,"p",row.reply);continue;}
+      const form=line(info,"form","");
+      const input=line(line(form,"label","Respuesta al comprador "),"textarea","");
+      input.required=true;input.maxLength=2000;
+      const send=line(form,"button","Enviar respuesta");
+      const feedback=line(form,"p","");feedback.setAttribute("role","status");
+      form.onsubmit=async event=>{
+        event.preventDefault();send.disabled=true;
+        try {
+          const result=await client.rpc("reply_purchase_claim",{p_order:row.order_id,p_reply:input.value.trim()});
+          if(result.error)throw result.error;
+          await loadClaims();
+        }catch(err){feedback.textContent=err.message;send.disabled=false;}
+      };
+    }
+    if(offset)line(list,"button","Anterior").onclick=()=>loadClaims(offset-25);
+    if(data.length===25)line(list,"button","Siguiente").onclick=()=>loadClaims(offset+25);
+  }
+
   async function loadDashboard() {
     if (state.loading) return;
 
@@ -169,7 +208,7 @@
       }
 
       renderMetrics(allSchools.count, activeSchools.count);
-      await Promise.all([loadSchoolResults(), refreshInstitutionCounts()]);
+      await Promise.all([loadSchoolResults(), refreshInstitutionCounts(), loadClaims()]);
       renderTechnicalErrors(errorsResult.error);
     } catch (error) {
       console.error("Error cargando el administrador:", error);

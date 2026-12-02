@@ -72,7 +72,8 @@
           </div>
         </section>
 
-        <nav class="admin-shortcuts" aria-label="Gestión de instituciones">
+        <nav class="admin-shortcuts" aria-label="Gestión administrativa">
+          <a href="#reclamos"><strong>Reclamos de compras</strong><span>Revisar y responder →</span></a>
           <a href="/instituciones-admin#revision"><strong>Verificar solicitudes</strong><span>Revisar representantes y CUE →</span></a>
           <a href="/instituciones-admin#asignacion"><strong>Asignar administradores</strong><span>Ver pagos acreditados →</span></a>
           <a href="/instituciones-admin#permisos"><strong>Gestionar permisos</strong><span>Consultar accesos por colegio →</span></a>
@@ -234,6 +235,7 @@
           </section>
         </section>
 
+        <section class="technical-panel" id="reclamos" aria-labelledby="claims-title"><h2 id="claims-title">Reclamos de compras</h2><div id="claims-list"></div></section>
         <section class="technical-panel" aria-labelledby="technical-errors-title">
           <div class="panel-heading panel-heading--list">
             <div>
@@ -267,7 +269,7 @@
     <script src="./vendor/supabase.js?v=20261109-release25"></script>
     <script src="./supabase.js?v=20261110-recovery31"></script>
     <script src="./telemetry.js?v=20261109-release25"></script>
-    <script src="./admin.js?v=institution-counts-1"></script>
+    <script src="./admin.js?v=purchase-claims-1"></script>
     <script src="/global-search.js?v=20261109-release25"></script>
 </body>
 </html>
