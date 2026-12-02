@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="/notifications.css?v=20261109-release25">
 <link rel="stylesheet" href="/marketplace-layout.css?v=2">
 <link rel="stylesheet" href="/busco-form.css?v=pedido-ficha-2">
-</head>
+<link rel="stylesheet" href="/school-list-import.css?v=1"></head>
 <body class="wanted-page mobile-subpage mobile-wanted">
 <header class="cl-site-header" data-no-translate>
  <div class="cl-site-top">
@@ -74,6 +74,14 @@
       <form id="wanted-form" class="wanted-card wanted-create">
         <header class="wanted-section-head"><h1><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3h10l9 9-10 10-9-9Z"/><circle cx="8" cy="8" r="1"/></svg> Nuevo pedido</h1><p>Contanos qué material buscás para encontrar publicaciones que coincidan.</p></header>
         <div class="request-editor"><div class="request-fields">
+        <section class="supply-import" aria-label="Importar lista escolar">
+          <label class="supply-upload">Subir lista del colegio<input type="file" id="school-list-file" accept="image/*,application/pdf,.pdf"><small>Foto o PDF · hasta 15 MB</small></label>
+          <p id="school-list-status" role="status"></p>
+          <div id="school-list-review" hidden><h3>Materiales de tu lista</h3><div id="school-list-rows"></div>
+            <button type="button" id="school-list-add">Agregar material</button>
+            <button type="button" id="school-list-cancel">Volver al pedido manual</button>
+          </div>
+        </section>
         <label>¿Qué material buscás?<textarea name="title" rows="1" maxlength="600" required placeholder="Ej. Libro de Biología 5"></textarea><small>Hasta 8 materiales, uno por línea.</small></label>
         <div class="wanted-request-row">
         <label>Categoría<select name="category"><option value="">Todas las categorías</option><option>Libros</option><option>Uniformes</option><option>Útiles</option><option>Tecnología</option><option>Apuntes</option><option>Cuadernos</option><option>Mochilas</option><option>Otros</option></select></label>
@@ -125,7 +133,8 @@
   </main>
   <script src="vendor/supabase.js?v=20261109-release25"></script>
   <script src="supabase.js?v=20261110-recovery31"></script>
-  <script src="busco.js?v=pedido-desde-busqueda-1"></script>
+  <script src="/school-list-import.js?v=1"></script>
+  <script src="busco.js?v=school-list-1"></script>
   <script src="mobile-ui.js?v=20261111-more42"></script>
   <script src="/global-search.js?v=20261109-release25"></script>
 <script src="/marketplace-upgrades.js?v=20261109-release25"></script>

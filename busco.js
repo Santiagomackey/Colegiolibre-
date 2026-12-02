@@ -91,7 +91,7 @@
     }
     const format = value => "$ " + Number(value).toLocaleString("es-AR");
     const min = fields.min_price.value, max = fields.max_price.value;
-    document.getElementById("request-name").textContent = fields.title.value.trim() || "Tu pedido";
+    document.getElementById("request-name").textContent = window.schoolListImport?.selected()?.map(item=>item.title).join(", ") || fields.title.value.trim() || "Tu pedido";
     document.getElementById("request-category").textContent = [category, category === "Uniformes" && fields.size.value ? "Talle " + fields.size.value : ""].filter(Boolean).join(" · ");
     document.getElementById("request-art").textContent = ({ Libros:"📚", Uniformes:"👕", Mochilas:"🎒", Cuadernos:"📒", Útiles:"✏️", Apuntes:"📄", Tecnología:"💻" })[category] || "◇";
     document.getElementById("request-budget").textContent = min && max ? format(min) + " – " + format(max) : min ? "Desde " + format(min) : max ? "Hasta " + format(max) : "Sin límite de precio";
@@ -278,7 +278,7 @@
 
   async function submit(event) {
     event.preventDefault();
-    if(creating)return;
+    if(creating || window.schoolListImport?.busy())return;
     if (!user) { window.location.href = "/login?next=" + encodeURIComponent("/busco" + location.search + "#crear-pedido"); return; }
     const data = new FormData(form);
     const scope = String(data.get("scope"));
@@ -289,14 +289,16 @@
       status.textContent = "Este pedido viene de otro colegio. Revisá el colegio de tu perfil o elegí Mi zona.";
       return;
     }
-    const title = String(data.get("title") || "").trim();
+    const imported = window.schoolListImport?.selected();
+    if (imported && (!imported.length || imported.length > 60)) { status.textContent="Seleccioná entre 1 y 60 materiales."; return; }
+    const title = imported ? imported[0].title : String(data.get("title") || "").trim();
     if(title.length<3 || title.length>600){status.dataset.state='error';status.textContent=translate('Escribí al menos 3 letras para tu búsqueda.');return;}
     const parsed = splitMaterials(title);
-    if (!reviewed && parsed.length > 1) {
+    if (!imported && !reviewed && parsed.length > 1) {
       if (!reviewMaterials(parsed)) status.textContent = "Agregá hasta 8 materiales, uno por línea.";
       return;
     }
-    const materials = reviewed ? data.getAll("match_material").map(value => value.trim()) : parsed;
+    const materials = imported ? imported.map(item=>item.title) : reviewed ? data.getAll("match_material").map(value => value.trim()) : parsed;
     if (!materials.length || materials.some(value => value.length < 3 || value.length > 120)) {
       status.textContent = "Cada material tiene que tener entre 3 y 120 caracteres.";
       return;
@@ -333,7 +335,7 @@
     creating=true;
     let result;
     try {
-      result = await client.from("wanted_posts").insert(materials.map(material => ({...record,title:material,query:material}))).select("id");
+      result = await client.from("wanted_posts").insert(materials.map((material,index) => ({...record,title:material,query:material,description:imported ? [record.description,"Cantidad: "+imported[index].quantity].filter(Boolean).join(" · ") : record.description}))).select("id,title");
     }
     catch (_) { result = {error: true}; }
     finally { button.disabled = false; creating=false; }
@@ -359,15 +361,24 @@
     const matchesBySearch = await Promise.allSettled(result.data.map(row =>
       client.rpc("colego_match_results",{p_wanted:row.id})
     ));
-    const matches = matchesBySearch.flatMap(response => response.status === "fulfilled" && !response.value.error ? response.value.data || [] : []);
-    const error = matchesBySearch.some(response => response.status === "rejected" || response.value.error);
-    if (matches.length) {
-      const link = document.createElement("a");
-      link.href = "/producto?id=" + encodeURIComponent(matches[0].id);
-      link.textContent = " Ver la primera coincidencia";
-      actions.append(link);
-    } else if (!error) {
-      actions.append("Todavía no hay coincidencias.");
-    }
+    matchesBySearch.forEach((response,index)=>{
+      const group=document.createElement("div");
+      const material=result.data[index].title;
+      const ok=response.status==="fulfilled" && !response.value.error;
+      const products=ok ? response.value.data || [] : [];
+      const heading=document.createElement(products.length ? "summary" : "span");
+      heading.textContent=material+" · "+(products.length ? "Ver usados ("+products.length+")" : ok ? (record.match_frequency==="off" ? "Sin coincidencias" : "Aviso activado") : "Consultá las coincidencias en Mis pedidos");
+      const panel=products.length ? document.createElement("details") : group;
+      panel.append(heading);
+      for(const product of products){
+        const link=document.createElement("a");
+        link.href="/producto?id="+encodeURIComponent(product.id);
+        link.textContent=product.title+" · "+formatMatchPrice(product.price);
+        const line=document.createElement("p");line.append(link);panel.append(line);
+      }
+      if(panel!==group)group.append(panel);
+      status.append(group);
+    });
   }
+  function formatMatchPrice(price){return Number(price).toLocaleString("es-AR",{style:"currency",currency:"ARS"});}
 })();

@@ -1,0 +1,9 @@
+.supply-import {padding: .9rem 1rem; border: 1px solid #cce2e6; border-radius: 14px; background: #f2f8f9; min-width:0}
+.supply-import p:empty {display:none}
+.supply-upload {display:grid; gap:.4rem}
+.supply-upload input {max-width:100%}
+.supply-row {display:grid; grid-template-columns:24px minmax(0,1fr) 4.3rem;gap:.45rem;align-items:center;margin:.75rem 0}
+.supply-row input {width:100%;min-width:0;box-sizing:border-box}
+.supply-row input[type=checkbox] {width:18px;height:18px}
+.supply-row a {grid-column:2;font-size:.85rem}
+.supply-import button {margin:.25rem .3rem .25rem 0}

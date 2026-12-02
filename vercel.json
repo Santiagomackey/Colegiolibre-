@@ -152,12 +152,45 @@
       }
     },
     {
+      "src": "^/vendor/list-reader/pdf\\.min\\.mjs$",
+      "dest": "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs"
+    },
+    {
+      "src": "^/vendor/list-reader/pdf\\.worker\\.min\\.mjs$",
+      "dest": "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs"
+    },
+    {
+      "src": "^/vendor/list-reader/ocr\\.min\\.js$",
+      "dest": "https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"
+    },
+    {
+      "src": "^/vendor/list-reader/worker\\.min\\.js$",
+      "dest": "https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js",
+      "headers": {
+        "Content-Security-Policy": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob:; worker-src 'none'"
+      }
+    },
+    {
+      "src": "^/vendor/list-reader/tesseract-core-lstm\\.wasm\\.js$",
+      "dest": "https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0/tesseract-core-lstm.wasm.js"
+    },
+    {
+      "src": "^/vendor/list-reader/spa\\.traineddata\\.gz$",
+      "dest": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/spa@1.0.0/4.0.0_best_int/spa.traineddata.gz"
+    },
+    {
       "src": "^/(?:index(?:\\.html)?)?$",
       "dest": "/inicio-materiales.html"
     },
     {
       "src": "^/portal-colegio/?$",
-      "has": [{"type":"query","key":"invitacion","value":"1"}],
+      "has": [
+        {
+          "type": "query",
+          "key": "invitacion",
+          "value": "1"
+        }
+      ],
       "dest": "/invitacion.html"
     },
     {
