@@ -775,7 +775,6 @@ function getFinalLocation() {
 }
 
 function syncPreviewVisibility() {
-  document.querySelector("details.preview-panel").hidden = !(imageSlots.length || titleInput.value.trim() || priceInput.value);
 }
 
 function updatePreview() {
