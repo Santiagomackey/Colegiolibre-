@@ -157,29 +157,3 @@ html[data-theme] .wanted-page #wanted-form .scope-grid label { position:relative
 #wanted-form #request-budget { font-size:1.05rem; }
 #wanted-form #request-art { width:clamp(52px,6vw,84px); height:clamp(68px,8vw,104px); background:#f0e9df; color:#856b55; }
 #wanted-form .request-footer { gap:22px; }
-
-/* Warm surfaces and keyboard feedback for the request editor. */
-#wanted-form {
-  --request-cream: #faf6ee;
-  --request-sand: #e4d9c9;
-  --request-focus: #835a29;
-}
-#wanted-form .request-fields {
-  background: var(--request-cream);
-  border-color: var(--request-sand);
-}
-#wanted-form .supply-import,
-html[data-theme] .wanted-page #wanted-form #match-review {
-  background: #f6efe3;
-  border-color: var(--request-sand);
-}
-html[data-theme] .wanted-page #wanted-form .scope-grid label:has(input:checked) {
-  background: #fff0c8;
-  border-color: #ac8445;
-  color: #39271f;
-}
-#wanted-form :is(input, textarea, select, summary, button):focus-visible,
-#wanted-form .budget-input:focus-within,
-#wanted-form .scope-grid label:focus-within {
-  outline-color: var(--request-focus);
-}
