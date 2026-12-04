@@ -118,7 +118,11 @@
     if (elements.accountLink) elements.accountLink.href = "/perfil";
     if (params.has("wanted")) {
       try {
-        const {data, error} = await window.colegioLibreSupabase.rpc("open_wanted_chat", {p_wanted_id:params.get("wanted")});
+        const args = { p_wanted_id: params.get("wanted") };
+        if (params.has("share")) args.p_token = params.get("share");
+        const {data, error} = await window.colegioLibreSupabase.rpc(
+          params.has("share") ? "open_shared_wanted_chat" : "open_wanted_chat", args
+        );
         if (error || !data) throw error;
         requestedConversationId = data;
         history.replaceState(null, "", "/mensajes?id=" + encodeURIComponent(data));

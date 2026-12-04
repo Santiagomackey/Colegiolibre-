@@ -470,6 +470,7 @@ async function showRequestMatches(panel, request, results, budget, client) {
 async function renderAccountRequests() {
   const list = document.getElementById("account-request-list");
   const client = window.colegioLibreSupabase;
+  window.setShareableRequests([]);
   list.textContent = "Cargando pedidos…";
   try {
     const { data, error } = await client.from("wanted_posts")
@@ -481,6 +482,7 @@ async function renderAccountRequests() {
       list.textContent = "Todavía no guardaste materiales.";
       return;
     }
+    window.setShareableRequests(data);
     const rows = data.map(item => {
       const row = document.createElement("article");
       row.className = "account-request-row";
