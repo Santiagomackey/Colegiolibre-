@@ -294,3 +294,25 @@ html[data-theme] body.mobile-messages #message-form button { border-radius: 12px
   html[data-theme] body.mobile-messages .chat-panel > .product-panel .product-card:has(.chat-sale-complete) { grid-template-columns: 42px minmax(0,1fr) auto auto; }
   html[data-theme] body.mobile-messages .chat-panel > .product-panel .conversation-trust:has(.chat-sale-complete) { grid-column: 3; grid-row: 1; margin: 0; padding: 0; }
 }
+
+#choose-listing:not([hidden]), #close-listings {
+  padding: 5px 12px; border: 1px solid #dfd2c5; border-radius: 999px;
+  background: #fff6df; color: #39271f; font: inherit; cursor: pointer;
+}
+#listing-picker {
+  width: min(92vw, 30rem); max-height: 78dvh; box-sizing: border-box;
+  padding: 20px; overflow: auto; color: #39271f; background: #fffcf8;
+  border: 1px solid #e5dbd1; border-radius: 20px;
+}
+#listing-picker::backdrop { background: #33282066; }
+#listing-picker header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#listing-picker h2 { font-size: 1.25rem; margin: 0; }
+#listing-picker-items { display: grid; gap: 8px; }
+.chat-listing {
+  display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid #e4dbd0;
+  border-radius: 14px; background: white; color: #39271f; text-decoration: none;
+  font: inherit; text-align: start; cursor: pointer; overflow-wrap: anywhere;
+}
+.chat-listing img { width: 58px; height: 66px; border-radius: 9px; object-fit: cover; }
+.chat-listing > span { min-width: 0; display: grid; gap: 3px; }
+.chat-listing-action { text-decoration: underline; font-size: .86rem; }

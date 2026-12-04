@@ -13,6 +13,15 @@
     safeProductRecord
   } = window.colegioLibreApi;
 
+  const offerButton = document.getElementById("choose-listing");
+  const offerDialog = document.getElementById("listing-picker");
+  const offerItems = document.getElementById("listing-picker-items");
+  const offerStatus = document.getElementById("listing-picker-status");
+  const offerColumns = "id,title,price,condition,book_edition,image_url,status,moderation_status";
+  let offerSession = 0;
+  document.getElementById("close-listings").onclick = () => offerDialog.close();
+  offerButton.onclick = chooseListing;
+
   const params = new URLSearchParams(window.location.search);
   let requestedConversationId =
     params.get("id") || params.get("conversation");
@@ -173,7 +182,16 @@
       elements.conversationList.querySelector(".is-active")?.focus({preventScroll:true});
     }
     window.addEventListener("popstate", () => {
-      const params = new URLSearchParams(location.search);
+      const offerButton = document.getElementById("choose-listing");
+  const offerDialog = document.getElementById("listing-picker");
+  const offerItems = document.getElementById("listing-picker-items");
+  const offerStatus = document.getElementById("listing-picker-status");
+  const offerColumns = "id,title,price,condition,book_edition,image_url,status,moderation_status";
+  let offerSession = 0;
+  document.getElementById("close-listings").onclick = () => offerDialog.close();
+  offerButton.onclick = chooseListing;
+
+  const params = new URLSearchParams(location.search);
       const id = params.get("id") || params.get("conversation");
       if (id) void openConversation(id, {pushHistory:false});
       else showInbox();
@@ -552,6 +570,8 @@
     }
 
     document.getElementById('chat-pickups').hidden = true;
+    if (offerDialog.open && state.activeConversationId !== conversation.id) offerDialog.close();
+    offerButton.hidden = !conversation.wanted_post_id || conversation.seller_id !== state.currentUser.id;
     state.activeConversationId = conversation.id;
     if (pushHistory && new URLSearchParams(location.search).get("id") !== conversation.id) {
       const fromInbox = phoneLayout.matches && document.body.dataset.view === "list";
@@ -1156,7 +1176,8 @@
   }
 
   async function loadMessages(conversationId, { scrollToLatest = false, markRead = true } = {}) {
-    const columns = state.readAtSupported ? "*" : "id, conversation_id, sender_id, body, created_at";
+    const columns = (state.readAtSupported ? "*" : "id,conversation_id,sender_id,body,created_at,offered_product_id")
+      + ",offered:products!messages_offered_product_id_fkey(" + offerColumns + ")";
     const { data, error } = await window.colegioLibreSupabase
       .from("messages")
       .select(columns)
@@ -1308,7 +1329,14 @@
       article.className = isMine ? "message is-mine" : "message";
       const body = document.createElement("div");
       body.className = "message__body";
-      body.textContent = message.body;
+      if (message.offered && message.offered.status === "available" && message.offered.moderation_status === "approved") {
+        const link = document.createElement("a");
+        link.href = "/producto?id=" + encodeURIComponent(message.offered.id);
+        fillListingCard(link, message.offered, "Ver publicación");
+        body.append(link);
+      } else {
+        body.textContent = message.offered_product_id ? "La publicación ofrecida ya no está disponible." : message.body;
+      }
       const meta = document.createElement("small");
       meta.className = "chat-message-meta";
       meta.textContent = [validDate ? timeFormat.format(date) : "", isMine ? (message.read_at ? "Leído" : "Enviado") : ""].filter(Boolean).join(" · ");
@@ -1328,6 +1356,8 @@
     if (!state.activeConversationId) document.body.dataset.view = "list";
     elements.chatAvatar.hidden = true;
     elements.messageForm.hidden = true;
+    offerButton.hidden = true;
+    if (offerDialog.open) offerDialog.close();
     elements.chatAvatar.textContent = "";
     elements.chatTitle.textContent = "Seleccioná una conversación";
     elements.chatSubtitle.textContent = "Elegí un chat para ver el historial completo.";
@@ -1343,6 +1373,7 @@
   }
 
   function setComposerEnabled(enabled) {
+    offerButton.disabled = !enabled;
     elements.messageInput.disabled = !enabled;
     elements.sendButton.disabled = !enabled;
     if (!enabled) {
@@ -1366,6 +1397,67 @@
       elements.messageInput.scrollHeight,
       140
     )}px`;
+  }
+
+  function fillListingCard(container, product, action) {
+    container.className = "chat-listing";
+    const image = document.createElement("img");
+    image.src = product.image_url || FALLBACK_PRODUCT_IMAGE;
+    image.alt = "";
+    const copy = document.createElement("span");
+    const title = document.createElement("strong");
+    title.textContent = product.title;
+    const details = document.createElement("small");
+    details.textContent = [product.book_edition, product.condition, formatPrice(product.price)].filter(Boolean).join(" · ");
+    const label = document.createElement("span");
+    label.className = "chat-listing-action";
+    label.textContent = action;
+    copy.append(title, details, label);
+    container.append(image, copy);
+  }
+
+  async function chooseListing() {
+    const conversationId = state.activeConversationId;
+    const session = ++offerSession;
+    const current = () => offerDialog.open && session === offerSession && state.activeConversationId === conversationId;
+    offerItems.replaceChildren();
+    offerStatus.textContent = "Cargando publicaciones…";
+    offerDialog.showModal();
+    try {
+      const {data, error} = await window.colegioLibreSupabase.from("products").select(offerColumns)
+        .eq("user_id", state.currentUser.id).eq("status", "available").eq("moderation_status", "approved")
+        .order("created_at", {ascending:false});
+      if (error) throw error;
+      if (!current()) return;
+      offerStatus.textContent = data.length ? "Elegí el material que querés enviar al chat." : "Todavía no tenés publicaciones disponibles para ofrecer.";
+      data.forEach(product => {
+        const send = document.createElement("button");
+        send.type = "button";
+        fillListingCard(send, product, "Enviar al chat");
+        send.onclick = async () => {
+          if (!current() || send.disabled) return;
+          for (const button of offerItems.children) button.disabled = true;
+          offerStatus.textContent = "Enviando publicación…";
+          const {error} = await window.colegioLibreSupabase.from("messages").insert({
+            sender_id: state.currentUser.id, conversation_id: conversationId,
+            offered_product_id: product.id, body: "Te ofrezco " + product.title
+          });
+          if (error) {
+            if (current()) {
+              offerStatus.textContent = "No se pudo enviar. Revisá que el pedido y la publicación sigan disponibles.";
+              for (const button of offerItems.children) button.disabled = false;
+            }
+            return;
+          }
+          if (current()) offerDialog.close();
+          if (state.activeConversationId === conversationId) await loadMessages(conversationId, {scrollToLatest:true});
+          await refreshConversations();
+        };
+        offerItems.append(send);
+      });
+    } catch {
+      if (current()) offerStatus.textContent = "No pudimos cargar tus publicaciones. Cerrá y volvé a intentar.";
+    }
   }
 
   async function handleSendMessage(event) {
