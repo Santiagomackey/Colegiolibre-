@@ -241,6 +241,7 @@ async function initPublishPage() {
 
   if (publishState.isEditMode) {
     await initializeEditMode();
+    if (publishState.isReady) startCourseLinks();
     return;
   }
 
@@ -262,7 +263,13 @@ async function initPublishPage() {
     updatePreview();
   }
   publishState.isReady = true;
+  startCourseLinks();
   setFormBusy(false);
+}
+
+let courseLinks;
+function startCourseLinks() {
+  courseLinks=window.courseBookLinks(publishState.currentProfile.school_code, publishState.editingProduct?.confirmed_course_materials);
 }
 
 function getPublishDestination() {
@@ -1207,6 +1214,7 @@ async function handleSubmit(event) {
       bundle_contents: materials.length ? materials.join("\n") : null,
       book_edition: edition || null,
       isbn: isbn || null,
+      ...courseLinks?.fields(),
       image_url: imageUrl,
       image_urls: uploadedImageUrls,
 

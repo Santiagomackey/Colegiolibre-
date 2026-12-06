@@ -3,6 +3,10 @@ import { rest, schoolCodes, select, send, UUID } from './school-portal.js';
 export async function courseMaterials(req,res,cfg,school,user,manager,verified) {
   const codes = [...new Set(schoolCodes(school).flatMap(code => [code,code.toUpperCase(),code.toLowerCase()]))];
   if (req.method === 'GET') {
+    if (req.query?.bookLists === '1') {
+      const items = await select(cfg,'school_course_materials','id,course,title,edition,guidance,isbn',{school_id:school.id},{order:'course,title,id'});
+      return send(res,200,{items});
+    }
     const [items,profiles] = await Promise.all([
       rest(cfg,'rpc/official_material_list',{method:'POST',body:{p_school:school.id,p_user:user.id,p_codes:codes}}),
       select(cfg,'profiles','school_code',{id:user.id},{limit:'1'})
@@ -25,6 +29,12 @@ export async function courseMaterials(req,res,cfg,school,user,manager,verified) 
           row.title.trim().length<3 || row.title.trim().length>120 || row.edition.trim().length>80 || row.guidance.trim().length>240)
         return send(res,400,{error:'Revisá el título, la edición y la aclaración de cada material.'});
       const entry = {school_id:school.id,course:label,title:row.title.trim(),edition:row.edition.trim(),guidance:row.guidance.trim()};
+      if (row.isbn !== undefined) {
+        if (typeof row.isbn !== 'string') return send(res,400,{error:'ISBN inválido.'});
+        const isbn=row.isbn.replace(/[\s-]/g,'').toUpperCase();
+        if (isbn && !/^(?:[0-9]{9}[0-9X]|[0-9]{13})$/.test(isbn)) return send(res,400,{error:'El ISBN debe tener 10 o 13 caracteres.'});
+        entry.isbn=isbn;
+      }
       batch.set(JSON.stringify([entry.title,entry.edition]),entry);
     }
     await rest(cfg,'school_course_materials?on_conflict=school_id,course,title,edition',{
