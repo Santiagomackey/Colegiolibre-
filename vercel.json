@@ -194,11 +194,11 @@
       "dest": "/invitacion.html"
     },
     {
-      "src": "^/(busco|explorar|producto|publicar|colegio|login|perfil|mensajes|favoritos|pedidos|auth-callback|recovery-callback|compra|reportar|perfil-publico|mp-vinculado|portal-colegio|instituciones-admin|admin|instituciones|ayuda|seguridad|terminos|privacidad|solicitar-portal)/?$",
+      "src": "^/(analytics|busco|explorar|producto|publicar|colegio|login|perfil|mensajes|favoritos|pedidos|auth-callback|recovery-callback|compra|reportar|perfil-publico|mp-vinculado|portal-colegio|instituciones-admin|admin|instituciones|ayuda|seguridad|terminos|privacidad|solicitar-portal)/?$",
       "dest": "/$1.html"
     },
     {
-      "src": "^/(busco|explorar|producto|publicar|colegio|login|perfil|mensajes|favoritos|pedidos|auth-callback|recovery-callback|compra|reportar|perfil-publico|mp-vinculado|portal-colegio|instituciones-admin|admin|instituciones|ayuda|seguridad|terminos|privacidad|solicitar-portal)\\.html$",
+      "src": "^/(analytics|busco|explorar|producto|publicar|colegio|login|perfil|mensajes|favoritos|pedidos|auth-callback|recovery-callback|compra|reportar|perfil-publico|mp-vinculado|portal-colegio|instituciones-admin|admin|instituciones|ayuda|seguridad|terminos|privacidad|solicitar-portal)\\.html$",
       "dest": "/$1.html"
     },
     {
