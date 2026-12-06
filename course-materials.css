@@ -10,3 +10,8 @@
 .course-materials details a {display:block;padding:.35rem 0}
 .course-materials [aria-pressed=true] {background:#e3efde;color:#194420}
 .course-materials [role=status]:empty {display:none}
+
+.course-materials > small {display:block;margin:.5rem 0 1rem}
+.course-materials .official-list-form {max-width:42rem}
+.official-list-rows fieldset {display:grid;gap:.6rem;margin:.8rem 0;border:1px solid #e2d8cc;border-radius:14px;padding:1rem;min-width:0}
+.official-list-rows button {justify-self:start}

@@ -7,7 +7,7 @@ window.courseMaterialList = function (api,manager) {
   const box = el('section');
   box.id = 'materiales';
   box.className = 'school-block course-materials';
-  const title = el('h2','Materiales por curso');
+  const title = el('h2','Listas oficiales por curso');
   const status = el('p','Cargando lista…');
   status.setAttribute('role','status');
   const picker = el('select');
@@ -16,12 +16,32 @@ window.courseMaterialList = function (api,manager) {
   const rows = el('div');
   const progress = el('p');
   box.append(title,courseLabel,progress,rows,status);
-  let publishingSchool = null;
+  const bulk=button('Buscar los que me faltan', async () => {
+    const course=selected;
+    if (busy) return;
+    busy=true;
+    bulk.disabled=picker.disabled=true;
+    try {
+      let added=0;
+      if (canWatch) ({added}=await request({action:'search-missing',course}));
+      expandedCourse=course;
+      await refresh();
+      status.textContent=added ? 'Avisos activados: '+added+'. Podés verlos en Mis pedidos.' :
+        'Revisá los materiales pendientes y sus publicaciones disponibles.';
+    } catch(err) { status.textContent=err.message || 'No pudimos buscar los materiales.'; }
+    finally { busy=false;bulk.disabled=picker.disabled=false; }
+  });
+  const bulkHint=el('small');
+  box.insertBefore(bulk,rows);
+  box.insertBefore(bulkHint,rows);
+  bulk.hidden=bulkHint.hidden=true;
+  let publishingSchool = null, canWatch=false, expandedCourse='';
   let items = [], selected = '', busy = false;
   const request = body => api(body,false,{materials:'1'});
   async function refresh() {
     const result = await request();
     items = result.items;
+    canWatch=result.canWatch;
     publishingSchool = result.publishingSchool;
     const courses = [...new Set(items.map(item => item.course))];
     if (!courses.includes(selected)) selected = courses[0] || '';
@@ -54,10 +74,14 @@ window.courseMaterialList = function (api,manager) {
     rows.replaceChildren();
     const visible = items.filter(item => item.course===selected);
     progress.textContent = visible.length ? visible.filter(i => i.owned).length+' de '+visible.length+' materiales conseguidos' : 'El colegio todavía no cargó materiales.';
+    bulk.hidden=bulkHint.hidden=!visible.some(item=>!item.owned);
+    bulkHint.textContent=canWatch ? 'Vas a ver los usados disponibles y activar avisos para los materiales sin coincidencias.' : 'Podés ver usados disponibles. Para activar avisos, verificá tu colegio.';
     for (const item of visible) {
       const row = el('article');
       row.append(el('h3',item.title));
       if (item.edition) row.append(el('p',item.edition));
+      if (item.guidance) row.append(el('p','Aclaración del colegio: '+item.guidance));
+      if (!item.owned && !item.products.length) row.append(el('small','Sin usados disponibles por ahora'));
       const actions = el('div');
       actions.className = 'material-actions';
       const own = button(item.owned?'✓ Ya lo tengo':'Ya lo tengo',() => act({action:item.owned?'unown':'own',id:item.id}));
@@ -72,7 +96,8 @@ window.courseMaterialList = function (api,manager) {
       }
       if (item.products.length) {
         const details = el('details');
-        details.append(el('summary','Ver usados'));
+        details.open=selected===expandedCourse && !item.owned;
+        details.append(el('summary','Ver usados ('+item.products.length+')'));
         for (const product of item.products) {
           const link = el('a',product.title+' · '+Number(product.price).toLocaleString('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}));
           link.href = '/producto?id='+encodeURIComponent(product.id);
@@ -84,7 +109,7 @@ window.courseMaterialList = function (api,manager) {
         const link = el('a','Ver mi pedido');
         link.href='/perfil?view=requests';
         actions.append(link);
-      } else if (!item.owned && !item.products.length) {
+      } else if (canWatch && !item.owned && !item.products.length) {
         actions.append(button('Avisarme',() => act({action:'watch',id:item.id})));
       }
       if (manager) actions.append(button('Quitar de la lista',() => {
@@ -96,27 +121,12 @@ window.courseMaterialList = function (api,manager) {
   }
   picker.addEventListener('change',() => {selected=picker.value; paint();});
   if (manager) {
-    const details = el('details');
-    details.append(el('summary','Cargar material'));
-    const form = el('form');
-    for (const [name,label,max] of [['course','Curso',60],['title','Material',120],['edition','Edición o editorial (opcional)',80]]) {
-      const field = el('label',label);
-      const input = el('input');
-      input.name=name; input.maxLength=max; input.required=name!=='edition';
-      if (name==='title') input.minLength=3;
-      if (name==='course') input.placeholder='Ej. 3.º año';
-      field.append(input); form.append(field);
-    }
-    form.append(el('button','Agregar a la lista'));
-    form.addEventListener('submit',event => {
-      event.preventDefault();
-      const data = Object.fromEntries(new FormData(form));
-      void act({action:'add',...data},() => {
-        selected=data.course.trim();
-        form.elements.title.value=form.elements.edition.value='';
-      });
-    });
-    details.append(form); box.append(details);
+    box.append(window.courseListEditor(async body=>{
+      const result=await request(body);
+      selected=result.course;
+      await refresh();
+      status.textContent='Lista oficial publicada para '+selected+'.';
+    }));
   }
   courseLabel.hidden=true;
   async function start() {

@@ -97,7 +97,7 @@
     const contact = /^[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(content.contact || '');
     const sections = [
       ['publicaciones','Catálogo',true],
-      ['materiales','Materiales por curso',!editing && !demo],
+      ['materiales','Listas por curso',!editing && !demo],
       ['comunicados','Comunicados',content.announcements?.length],
       ['recursos','Recursos',content.resources?.length],
       ['contacto','Contacto',contact]
