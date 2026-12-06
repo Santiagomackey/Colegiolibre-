@@ -615,7 +615,7 @@ function bindUploadEvents() {
 
   cameraInput?.addEventListener("change", () => {
     if (cameraInput.files?.length) {
-      setImages(cameraInput.files);
+      processCameraPhoto(cameraInput.files[0]);
       cameraInput.value = "";
     }
   });
@@ -625,7 +625,7 @@ function bindUploadEvents() {
     try {
       const nativePhoto = await window.colegioLibreNative?.takePhoto?.();
       if (nativePhoto instanceof File) {
-        setImages([nativePhoto]);
+        await processCameraPhoto(nativePhoto);
         return;
       }
       cameraInput.value = "";
@@ -639,6 +639,22 @@ function bindUploadEvents() {
     }
   });
 }
+async function processCameraPhoto(file) {
+  if (imageSlots.length >= 6) return showToast("Ya agregaste las 6 fotos.");
+  if (bundleToggle.checked || (categorySelect.value && categorySelect.value !== "Libros")) {
+    setImages([file]);
+    return;
+  }
+  try {
+    const { scanCover } = await import("/book-scan.js?v=1");
+    const selected = await scanCover(file);
+    if (selected) setImages([selected]);
+  } catch {
+    setImages([file]);
+    showToast("No pudimos escanear esta foto. Revisá la imagen en la publicación.");
+  }
+}
+
 function syncSchoolYear() {
   const level = schoolLevelSelect.value;
   const label = level === "Primaria" ? "Grado" : level === "Secundaria" ? "Año" : "Año o grado";

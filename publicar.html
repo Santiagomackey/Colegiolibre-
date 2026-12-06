@@ -40,6 +40,7 @@
 <link rel="stylesheet" href="/marketplace-layout.css?v=3">
 <link rel="stylesheet" href="/publicar-formulario.css?v=fotos-4">
 <style>.course-book-links{grid-column:1/-1;background:#fff8e8;border-radius:14px;padding:14px}.course-book-links[hidden]{display:none!important}.course-book-links p{margin:.55em 0}.course-book-links label{display:flex;align-items:center;gap:8px}.course-book-links input[type=checkbox]{width:18px;height:18px;min-height:0}</style>
+<link rel="stylesheet" href="/book-scan.css?v=1">
 </head>
   <body class="publish-body mobile-subpage">
 <header class="cl-site-header" data-no-translate>
@@ -391,12 +392,20 @@
 
       </section>
     </main>
+    <dialog id="cover-scanner" aria-labelledby="scan-heading">
+      <div class="scan-head"><h2 id="scan-heading">Escanear tapa</h2><button type="button" data-action="cancel" aria-label="Descartar foto">×</button></div>
+      <p id="scan-hint" role="status"></p>
+      <div class="scan-stage"><canvas aria-label="Foto del libro"></canvas><svg aria-hidden="true" viewBox="0 0 1 1" preserveAspectRatio="none"><polygon/></svg>
+        <div class="scan-handles"></div></div>
+      <div class="scan-actions"><button type="button" data-action="original">Usar foto original</button>
+        <button type="button" data-action="back" hidden>Ajustar esquinas</button><button type="button" data-action="next">Ver recorte</button></div>
+    </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
     <script src="./vendor/supabase.js?v=20261109-release25"></script>
 <script src="./supabase.js?v=20261110-recovery31"></script>
 <script src="./telemetry.js?v=20261109-release25"></script>
 <script src="/course-book-links.js?v=1"></script>
-<script src="./publicar.js?v=course-links-1"></script>
+<script src="./publicar.js?v=scan-1"></script>
 <script src="./native-bridge.js?v=account-connect-1"></script>
 <script src="./notifications.js?v=account-connect-1"></script>
     
