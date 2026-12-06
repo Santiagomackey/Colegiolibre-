@@ -182,16 +182,7 @@
       elements.conversationList.querySelector(".is-active")?.focus({preventScroll:true});
     }
     window.addEventListener("popstate", () => {
-      const offerButton = document.getElementById("choose-listing");
-  const offerDialog = document.getElementById("listing-picker");
-  const offerItems = document.getElementById("listing-picker-items");
-  const offerStatus = document.getElementById("listing-picker-status");
-  const offerColumns = "id,title,price,condition,book_edition,image_url,status,moderation_status";
-  let offerSession = 0;
-  document.getElementById("close-listings").onclick = () => offerDialog.close();
-  offerButton.onclick = chooseListing;
-
-  const params = new URLSearchParams(location.search);
+      const params = new URLSearchParams(location.search);
       const id = params.get("id") || params.get("conversation");
       if (id) void openConversation(id, {pushHistory:false});
       else showInbox();
@@ -1418,6 +1409,7 @@
 
   async function chooseListing() {
     const conversationId = state.activeConversationId;
+    document.getElementById("publish-for-request").href = "/publicar?pedidoChat=" + encodeURIComponent(conversationId);
     const session = ++offerSession;
     const current = () => offerDialog.open && session === offerSession && state.activeConversationId === conversationId;
     offerItems.replaceChildren();
