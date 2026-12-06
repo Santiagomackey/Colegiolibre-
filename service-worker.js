@@ -1,4 +1,4 @@
-const CACHE_VERSION = "colegiolibre-pwa-v105";
+const CACHE_VERSION = "colegiolibre-pwa-v106";
 const APP_SHELL = [
   "/",
   "/404.html",
