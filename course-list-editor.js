@@ -19,6 +19,7 @@ window.courseListEditor = function(publish) {
     const row = document.createElement('fieldset');
     row.innerHTML = `<legend>Material</legend><label>Nombre<input name="title" required minlength="3" maxlength="120"></label>
       <label>Edición o editorial (opcional)<input name="edition" maxlength="80"></label>
+      <label>ISBN del libro (opcional)<input name="isbn" maxlength="32" placeholder="10 o 13 caracteres"></label>
       <label>Aclaración del colegio (opcional)<input name="guidance" maxlength="240" placeholder="Ej. Se acepta la edición 2025 o 2026"></label>
       <button type="button">Quitar</button>`;
     row.elements.title.value=title;
