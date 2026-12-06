@@ -403,6 +403,53 @@ function renderCurrentSection() {
   );
 }
 
+function requestProductCard(product, request) {
+  const entry = document.createElement("section");
+  entry.className = "match-option";
+  const image = document.createElement("img");
+  image.alt = "";
+  image.loading = "lazy";
+  image.src = product.image_url || FALLBACK_PRODUCT_IMAGE;
+  image.onerror = () => { image.onerror = null; image.src = FALLBACK_PRODUCT_IMAGE; };
+  const description = document.createElement("div");
+  const name = document.createElement("strong");
+  name.textContent = product.title;
+  const details = document.createElement("small");
+  details.textContent = [product.condition, product.book_edition, product.isbn && "ISBN " + product.isbn].filter(Boolean).join(" · ");
+  const area = document.createElement("small");
+  area.textContent = [product.school_name, product.location].filter(Boolean).join(" · ") || "Zona a consultar";
+  description.append(name, details, area);
+  if (product.category === "Libros" || request.category === "Libros") {
+    const chip = document.createElement("span");
+    const normalize = value => String(value || "").replace(/[\s-]/g, "").toUpperCase();
+    const exact = Boolean(request.match_isbn && normalize(request.match_isbn) === normalize(product.isbn));
+    chip.className = exact ? "match-edition exact" : "match-edition";
+    chip.textContent = exact ? (product.chat_id ? "Mismo ISBN" : "ISBN exacto") : "Revisá la edición";
+    description.append(chip);
+  }
+  const price = document.createElement("strong");
+  price.textContent = formatPrice(product.price);
+  const link = document.createElement("a");
+  link.href = "/producto?id=" + encodeURIComponent(product.id);
+  link.textContent = "Ver publicación";
+  link.setAttribute("aria-label", "Ver publicación: " + product.title);
+  entry.append(image, description, price);
+  if (product.chat_id) {
+    const links = document.createElement("div");
+    links.className = "offer-links";
+    const chat = document.createElement("a");
+    chat.href = "/mensajes?id=" + encodeURIComponent(product.chat_id);
+    chat.textContent = "Abrir chat";
+    chat.setAttribute("aria-label", "Abrir chat de " + product.title);
+    links.append(link, chat);
+    entry.append(links);
+  } else {
+    entry.append(link);
+  }
+  return entry;
+
+}
+
 async function showRequestMatches(panel, request, results, budget, client) {
   panel.textContent = "Cargando opciones…";
   try {
@@ -426,37 +473,7 @@ async function showRequestMatches(panel, request, results, budget, client) {
     panel.replaceChildren(summary);
     for (const match of products) {
       const product = byId.get(match.id);
-      const entry = document.createElement("section");
-      entry.className = "match-option";
-      const image = document.createElement("img");
-      image.alt = "";
-      image.loading = "lazy";
-      image.src = product.image_url || FALLBACK_PRODUCT_IMAGE;
-      image.onerror = () => { image.onerror = null; image.src = FALLBACK_PRODUCT_IMAGE; };
-      const description = document.createElement("div");
-      const name = document.createElement("strong");
-      name.textContent = product.title;
-      const details = document.createElement("small");
-      details.textContent = [product.condition, product.book_edition, product.isbn && "ISBN " + product.isbn].filter(Boolean).join(" · ");
-      const area = document.createElement("small");
-      area.textContent = [product.school_name, product.location].filter(Boolean).join(" · ") || "Zona a consultar";
-      description.append(name, details, area);
-      if (product.category === "Libros" || request.category === "Libros") {
-        const chip = document.createElement("span");
-        const normalize = value => String(value || "").replace(/[\s-]/g, "").toUpperCase();
-        const exact = Boolean(request.match_isbn && normalize(request.match_isbn) === normalize(product.isbn));
-        chip.className = exact ? "match-edition exact" : "match-edition";
-        chip.textContent = exact ? "ISBN exacto" : "Revisá la edición";
-        description.append(chip);
-      }
-      const price = document.createElement("strong");
-      price.textContent = formatPrice(product.price);
-      const link = document.createElement("a");
-      link.href = "/producto?id=" + encodeURIComponent(product.id);
-      link.textContent = "Ver publicación";
-      link.setAttribute("aria-label", "Ver publicación: " + product.title);
-      entry.append(image, description, price, link);
-      panel.append(entry);
+      panel.append(requestProductCard(product, request));
     }
   } catch (_) {
     const retry = document.createElement("button");
@@ -467,7 +484,14 @@ async function showRequestMatches(panel, request, results, budget, client) {
   }
 }
 
+let refreshVisibleOffers = null;
+window.addEventListener("pageshow", () => refreshVisibleOffers?.());
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshVisibleOffers?.();
+});
+
 async function renderAccountRequests() {
+  refreshVisibleOffers = null;
   const list = document.getElementById("account-request-list");
   const client = window.colegioLibreSupabase;
   window.setShareableRequests([]);
@@ -483,6 +507,32 @@ async function renderAccountRequests() {
       return;
     }
     window.setShareableRequests(data);
+    const offerControls = new Map();
+    let revision = 0;
+    async function refreshOffers() {
+      if (state.currentSection !== "requests" || refreshVisibleOffers !== refreshOffers) return;
+      const current = ++revision;
+      const {data:groups, error} = await client.rpc("my_wanted_offers", {p_requests:data.map(item => item.id)});
+      if (current !== revision || refreshVisibleOffers !== refreshOffers) return;
+      const offersById = new Map((groups || []).map(group => [group.request_id, group.offers]));
+      for (const [id, {item, button, panel}] of offerControls) {
+        const offers = offersById.get(id) || [];
+        button.hidden = !error && !offers.length && panel.hidden;
+        button.textContent = error ? "Consultar ofertas" : offers.length === 1 ? "Ver 1 oferta" : "Ver " + offers.length + " ofertas";
+        if (panel.hidden) continue;
+        if (error) {
+          const retry = document.createElement("button");
+          retry.type = "button";
+          retry.textContent = "Reintentar";
+          retry.onclick = refreshOffers;
+          panel.replaceChildren("No pudimos cargar las ofertas. ", retry);
+        } else if (!offers.length) {
+          panel.textContent = "Ya no hay ofertas disponibles para este pedido.";
+        } else {
+          panel.replaceChildren(...offers.map(product => requestProductCard(product, item)));
+        }
+      }
+    }
     const rows = data.map(item => {
       const row = document.createElement("article");
       row.className = "account-request-row";
@@ -503,6 +553,25 @@ async function renderAccountRequests() {
         : "";
       meta.textContent = [item.category, age].filter(Boolean).join(" · ");
       name.append(meta);
+      const offerButton = document.createElement("button");
+      offerButton.type = "button";
+      offerButton.className = "request-offer-button";
+      offerButton.hidden = true;
+      const offersPanel = document.createElement("section");
+      offersPanel.hidden = true;
+      offersPanel.className = "request-matches";
+      offersPanel.id = "offers-" + item.id;
+      offersPanel.setAttribute("aria-label", "Ofertas para " + item.title);
+      offerButton.setAttribute("aria-controls", offersPanel.id);
+      offerButton.setAttribute("aria-expanded", "false");
+      offerButton.onclick = () => {
+        offersPanel.hidden = !offersPanel.hidden;
+        offerButton.setAttribute("aria-expanded", String(!offersPanel.hidden));
+        if (!offersPanel.hidden) offersPanel.textContent = "Cargando ofertas…";
+        void refreshOffers();
+      };
+      offerControls.set(item.id, {item, button:offerButton, panel:offersPanel});
+      name.append(offerButton);
       const budget = document.createElement("span");
       budget.textContent = item.min_price != null && item.max_price != null
         ? formatPrice(item.min_price) + " – " + formatPrice(item.max_price)
@@ -566,7 +635,7 @@ async function renderAccountRequests() {
       manage.href = "/busco?view=mine#pedidos";
       manage.textContent = "Gestionar búsquedas";
       actions.append(pause, manage);
-      row.append(thumb, name, budget, badge, options, more, matches, actions);
+      row.append(thumb, name, budget, badge, options, more, matches, offersPanel, actions);
       if (!item.match_paused) {
         void Promise.resolve(client.rpc("colego_match_results", { p_wanted: item.id })).then(({ data, error }) => {
           if (error) throw error;
@@ -583,6 +652,8 @@ async function renderAccountRequests() {
       return row;
     });
     list.replaceChildren(...rows);
+    refreshVisibleOffers = refreshOffers;
+    void refreshOffers();
   } catch (_) {
     const retry = document.createElement("button");
     retry.type = "button";
