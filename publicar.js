@@ -122,6 +122,8 @@ const pageSubtitle = document.querySelector("#publicar-subtitulo");
 const imageSlots = [];
 const publishParams = new URLSearchParams(window.location.search);
 const editProductId = publishParams.get("edit")?.trim() || "";
+const requestChat = editProductId ? null : publishParams.get("pedidoChat");
+const requestListingId = requestChat ? crypto.randomUUID() : null;
 const requestedCategory = publishParams.get("category")?.trim() || "";
 const requestedSchoolCode = (
   publishParams.get("school") || ""
@@ -242,6 +244,23 @@ async function initPublishPage() {
     return;
   }
 
+  if (requestChat) {
+    const {data, error} = await window.colegioLibreSupabase.rpc("listing_request_details", {p_chat:requestChat}).maybeSingle();
+    if (error || !data) {
+      pageSubtitle.textContent = "Este pedido ya no está disponible para ofrecer materiales.";
+      throw new Error(pageSubtitle.textContent);
+    }
+    pageHeading.textContent = "Publicar para este pedido";
+    titleInput.maxLength = 120;
+    titleInput.value = data.title;
+    if (Array.from(categorySelect.options).some(option => option.value === data.category)) categorySelect.value = data.category;
+    updateCategoryFields();
+    const reference = [data.edition && "Edición: " + data.edition, data.isbn && "ISBN: " + data.isbn].filter(Boolean);
+    pageSubtitle.textContent = reference.length
+      ? "Compará tu ejemplar con lo que piden. " + reference.join(" · ")
+      : "Al aprobarse, tu publicación se enviará a la conversación de este pedido.";
+    updatePreview();
+  }
   publishState.isReady = true;
   setFormBusy(false);
 }
@@ -740,6 +759,7 @@ function updateCategoryFields() {
 function bindFormEvents() {
   form.addEventListener("submit", handleSubmit);
   cancelButton.addEventListener("click", () => {
+    if (requestChat) { window.location.href = "/mensajes?id=" + encodeURIComponent(requestChat); return; }
     if (publishState.isEditMode) {
       window.location.href = "perfil.html";
       return;
@@ -937,7 +957,7 @@ function setFormBusy(isBusy, busyLabel) {
 
   submitButton.textContent = publishState.isEditMode
     ? "Guardar cambios"
-    : "Publicar producto";
+    : requestChat ? "Publicar y enviar" : "Publicar producto";
 }
 
 function resetFormState() {
@@ -1045,7 +1065,7 @@ async function uploadProductImages() {
 async function handleSubmit(event) {
   event.preventDefault();
 
-  if (!publishState.isReady || publishState.hasCompleted) {
+  if (submitButton.disabled || !publishState.isReady || publishState.hasCompleted) {
     showToast("Esperá a que termine de cargar la publicación.");
     return;
   }
@@ -1257,7 +1277,9 @@ async function handleSubmit(event) {
     };
 
     const { data: insertedProduct, error: insertError } =
-      await window.colegioLibreSupabase
+      requestChat ? await window.colegioLibreSupabase.rpc("publish_wanted_listing", {
+        p_chat:requestChat, p_id:requestListingId, p_listing:product
+      }).single() : await window.colegioLibreSupabase
         .from("products")
         .insert(product)
         .select("id, status, moderation_status")
@@ -1270,10 +1292,12 @@ async function handleSubmit(event) {
     showToast("Producto recibido. Lo estamos revisando…");
     const moderationResult = await moderateSavedProduct(insertedProduct.id);
     publishState.hasCompleted = true;
-    showToast(moderationMessage(moderationResult, false));
+    showToast(requestChat && moderationResult?.decision === "manual_review"
+      ? "Publicación en revisión. Se enviará al chat cuando esté aprobada si el pedido sigue activo."
+      : moderationMessage(moderationResult, false));
 
     window.setTimeout(() => {
-      window.location.href =
+      window.location.href = requestChat ? "/mensajes?id=" + encodeURIComponent(requestChat) :
         moderationResult?.decision !== "approved"
           ? "perfil.html"
           : `colegio.html?code=${encodeURIComponent(profile.school_code)}`;
@@ -1296,8 +1320,6 @@ async function handleSubmit(event) {
     }
   }
 }
-
-})();
 
 const demandStatus = document.getElementById("match-demand");
 const demandFields = [titleInput, categorySelect, priceInput, sizeSelect,
@@ -1330,3 +1352,5 @@ for (const field of demandFields) {
   field.addEventListener("input",refreshMatchDemand);
   field.addEventListener("change",refreshMatchDemand);
 }
+
+})();
