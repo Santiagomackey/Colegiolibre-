@@ -9,19 +9,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./analytics.css?v=20261109-release25" />
-    <link rel="stylesheet" href="/global-search.css?v=20261109-release25">
-<link rel="stylesheet" href="./opening.css?v=20261109-release25" />
-<link rel="stylesheet" href="/ui-consistency.css?v=20261109-release25">
-<link rel="stylesheet" href="/chrome-theme.css?v=20261109-nav-language">
-<link rel="stylesheet" href="/site-header.css?v=app-footer-1"></head>
+    <link rel="stylesheet" href="/analytics.css?v=panel2" />
+  </head>
   <body>
-<div id="cl-opening" role="status" aria-label="Abriendo ColeGo"><img src="/images/colego-logo.svg" alt="ColeGo" width="851" height="293"><span>Abriendo ColeGo…</span></div>
-<script src="/opening.js?v=20261109-release25"></script>
     <header class="analytics-header">
       <div class="analytics-shell analytics-header__inner">
         <a class="analytics-brand" href="/">
-          <img src="./images/colego-logo.svg" alt="ColeGo" />
+          <img src="/images/colego-header-palette.webp" alt="ColeGo" />
           <span>Analytics</span>
         </a>
         <nav class="analytics-nav">
@@ -42,64 +36,31 @@
       <div id="analytics-dashboard" hidden>
         <section class="analytics-hero">
           <div>
-            <p class="eyebrow">Panel privado</p>
-            <h1>Analytics de ColeGo</h1>
-            <p class="hero-copy">Tráfico en Google Analytics y datos reales del marketplace, separados para que todo sea claro y confiable.</p>
+            <p class="eyebrow">Administración</p>
+            <h1>Resumen del marketplace</h1>
+            <p class="hero-copy">Cuentas, publicaciones y actividad de la comunidad.</p>
           </div>
           <div class="hero-actions">
-            <span id="analytics-updated">Actualizando…</span>
+            <span role="status" id="analytics-updated">Actualizando…</span>
             <button id="analytics-refresh" type="button">Actualizar datos</button>
           </div>
         </section>
 
-        <section class="info-banner">
-          <strong>Google Analytics mide comportamiento.</strong>
-          <span>Los usuarios registrados, productos y vendedores se leen directamente desde Supabase; no mandamos emails ni nombres a Google Analytics.</span>
+        <section class="metric-grid" aria-label="Totales del marketplace">
+<article class="metric-card"><span>Usuarios registrados</span><strong id="metric-registered">—</strong><small>Cuentas creadas</small></article>
+<article class="metric-card"><span>Publicaciones</span><strong id="metric-products">—</strong><small>Productos registrados</small></article>
+<article class="metric-card"><span>Vendedores</span><strong id="metric-publishers">—</strong><small>Con publicaciones</small></article>
+<article class="metric-card"><span>Productos vendidos</span><strong id="metric-sold-products">—</strong><small>Marcados como vendidos</small></article>
         </section>
-
-        <section class="metric-grid" aria-label="Resumen general">
-          <article class="metric-card metric-card--primary">
-            <span>Usuarios registrados</span>
-            <strong id="metric-registered">0</strong>
-            <small>Cuentas de Supabase Auth</small>
+        <section class="insights">
+          <article class="panel">
+            <div class="panel-heading"><h2>Actividad reciente</h2><select id="activity-range" aria-label="Período de actividad"><option value="7">7 días</option><option value="30">30 días</option></select></div>
+            <div class="legend"><span>Altas</span><span>Publicaciones</span></div>
+            <div id="activity-chart"></div>
+            <details><summary>Detalle por día</summary><div class="table-wrap"><table class="daily"><thead><tr><th>Fecha</th><th>Altas</th><th>Publicaciones</th></tr></thead><tbody id="daily-values"></tbody></table></div></details>
           </article>
-          <article class="metric-card metric-card--green">
-            <span>Inicio de sesión 24 h</span>
-            <strong id="metric-login24">0</strong>
-            <small>Usuarios que iniciaron sesión recientemente</small>
-          </article>
-          <article class="metric-card">
-            <span>Inicio de sesión 7 días</span>
-            <strong id="metric-login7">0</strong>
-            <small>Actividad de acceso semanal</small>
-          </article>
-          <article class="metric-card metric-card--yellow">
-            <span>Nuevos usuarios 7 días</span>
-            <strong id="metric-new7">0</strong>
-            <small>Altas recientes</small>
-          </article>
-          <article class="metric-card metric-card--blue">
-            <span>Productos totales</span>
-            <strong id="metric-products">0</strong>
-            <small>Publicaciones registradas</small>
-          </article>
-          <article class="metric-card metric-card--green">
-            <span>Productos activos</span>
-            <strong id="metric-active-products">0</strong>
-            <small>Disponibles o reservados</small>
-          </article>
-          <article class="metric-card">
-            <span>Productos vendidos</span>
-            <strong id="metric-sold-products">0</strong>
-            <small>Ventas cerradas</small>
-          </article>
-          <article class="metric-card metric-card--purple">
-            <span>Vendedores</span>
-            <strong id="metric-publishers">0</strong>
-            <small>Usuarios que publicaron al menos una vez</small>
-          </article>
+          <article class="panel"><h2>Indicadores actuales</h2><dl><div><dt>Accedieron en las últimas 24 h</dt><dd id="metric-login24">—</dd></div><div><dt>Accedieron en los últimos 7 días</dt><dd id="metric-login7">—</dd></div><div><dt>Altas en los últimos 7 días</dt><dd id="metric-new7">—</dd></div><div><dt>Disponibles o reservados</dt><dd id="metric-active-products">—</dd></div></dl></article>
         </section>
-
         <section class="analytics-grid">
           <article class="panel">
             <div class="panel-heading">
@@ -107,7 +68,7 @@
                 <p class="eyebrow">Actividad</p>
                 <h2>Usuarios</h2>
               </div>
-              <input id="users-search" type="search" placeholder="Buscar nombre, email o colegio" />
+              <input aria-label="Buscar usuario" id="users-search" type="search" placeholder="Buscar nombre, email o colegio" />
             </div>
             <div class="table-wrap">
               <table>
@@ -140,9 +101,9 @@
           <div class="panel-heading">
             <div>
               <p class="eyebrow">Publicaciones</p>
-              <h2>Productos recientes</h2>
+              <h2>Últimos 100 productos</h2>
             </div>
-            <input id="products-search" type="search" placeholder="Buscar producto o vendedor" />
+            <input aria-label="Buscar producto" id="products-search" type="search" placeholder="Buscar producto o vendedor" />
           </div>
           <div class="table-wrap">
             <table>
@@ -161,22 +122,6 @@
           </div>
         </section>
 
-        <section class="ga-panel">
-          <div>
-            <p class="eyebrow">Google Analytics 4</p>
-            <h2>Qué conviene mirar en GA</h2>
-            <p>Usá GA para sesiones, usuarios activos, páginas más vistas y el embudo de acciones. Para inventario y cuentas, este panel es la fuente correcta.</p>
-          </div>
-          <div class="ga-tags">
-            <span>login</span>
-            <span>sign_up</span>
-            <span>view_item</span>
-            <span>publish_product</span>
-            <span>add_to_favorites</span>
-            <span>message_sent</span>
-            <span>product_sold</span>
-          </div>
-        </section>
       </div>
     </main>
 
@@ -184,7 +129,7 @@
 
     <script src="./vendor/supabase.js?v=20261109-release25"></script>
     <script src="./supabase.js?v=20261110-recovery31"></script>
-    <script src="./analytics.js?v=20261109-release25"></script>
-    <script src="/global-search.js?v=20261109-release25"></script>
+    <script src="./analytics.js?v=panel2"></script>
+
 </body>
 </html>

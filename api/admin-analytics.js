@@ -40,14 +40,19 @@ async function assertAdmin(userId) {
   if (!response.ok) return false;
   const rows = await response.json();
   const profile = rows?.[0];
-  return profile?.role === "admin" && profile?.account_status !== "banned";
+  if (profile?.account_status === "banned" || profile?.account_status === "suspended") return false;
+  if (profile?.role === "admin") return true;
+  const membership = await fetch(`${SUPABASE_URL}/rest/v1/admins?user_id=eq.${encodeURIComponent(userId)}&select=user_id`, {
+    headers: serviceHeaders()
+  });
+  return membership.ok && (await membership.json()).length > 0;
 }
 
 async function fetchAllAuthUsers() {
   const users = [];
   let page = 1;
   const perPage = 1000;
-  while (page <= 20) {
+  while (true) {
     const response = await fetch(
       `${SUPABASE_URL}/auth/v1/admin/users?page=${page}&per_page=${perPage}`,
       { headers: serviceHeaders() }
@@ -65,13 +70,16 @@ async function fetchAllAuthUsers() {
 }
 
 async function fetchTable(path) {
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    headers: serviceHeaders()
-  });
-  if (!response.ok) {
-    throw new Error(`${path} ${response.status}: ${await response.text()}`);
+  const rows = [];
+  while (true) {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}&offset=${rows.length}&limit=1000`, {
+      headers: serviceHeaders()
+    });
+    if (!response.ok) throw new Error(`Consulta de analytics: ${response.status}`);
+    const batch = await response.json();
+    if (!batch.length) return rows;
+    rows.push(...batch);
   }
-  return response.json();
 }
 
 function isoMs(value) {
@@ -84,6 +92,7 @@ function cleanEmail(value) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "private, no-store");
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return json(res, 405, { error: "Método no permitido." });
@@ -106,12 +115,26 @@ export default async function handler(req, res) {
 
     const [authUsers, profiles, products] = await Promise.all([
       fetchAllAuthUsers(),
-      fetchTable("profiles?select=id,name,school_name,school_code,role,account_status,created_at,member_since"),
-      fetchTable("products?select=id,user_id,title,category,status,moderation_status,price,created_at,views,school_name&order=created_at.desc&limit=1000")
+      fetchTable("profiles?select=id,name,school_name,role,account_status,created_at&order=id.asc"),
+      fetchTable("products?select=id,user_id,title,category,status,moderation_status,price,created_at,views,school_name&order=created_at.desc,id.asc")
     ]);
 
     const now = Date.now();
     const day = 24 * 60 * 60 * 1000;
+    // Buenos Aires uses UTC−03:00 throughout the analytics window.
+    const localDay = (ms) => new Date(ms - 3 * 3600000).toISOString().slice(0, 10);
+    const activity = Array.from({ length: 30 }, (_, index) => ({
+      date: localDay(now - (29 - index) * day), users: 0, products: 0
+    }));
+    const days = new Map(activity.map((row) => [row.date, row]));
+    function record(items, key) {
+      for (const item of items) {
+        const row = days.get(localDay(isoMs(item.created_at)));
+        if (row) row[key]++;
+      }
+    }
+    record(authUsers, "users");
+    record(products, "products");
     const profileMap = new Map(profiles.map((profile) => [profile.id, profile]));
     const productCounts = new Map();
     for (const product of products) {
@@ -174,8 +197,8 @@ export default async function handler(req, res) {
         last_sign_in_at
       }));
 
-    res.setHeader("Cache-Control", "no-store");
     return json(res, 200, {
+      activity,
       generated_at: new Date().toISOString(),
       metrics: {
         registered_users: registeredUsers,
@@ -194,8 +217,7 @@ export default async function handler(req, res) {
   } catch (error) {
     console.error("admin-analytics error", error);
     return json(res, 500, {
-      error: "No se pudo cargar Analytics de ColeGo.",
-      detail: String(error?.message || error).slice(0, 300)
+      error: "No se pudo cargar Analytics de ColeGo."
     });
   }
 }

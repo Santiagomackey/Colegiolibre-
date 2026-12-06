@@ -10,7 +10,7 @@
 
   const allowedNextPages = new Set([
     "/",
-    "/admin",
+    "/admin", "/analytics",
     "/perfil",
     "/producto",
     "/publicar",

@@ -20,7 +20,7 @@
     loading: false
   };
 
-  init();
+  init().catch(() => deny("No pudimos verificar tu sesión. Volvé a cargar la página."));
 
   async function init() {
     bindEvents();
@@ -44,6 +44,7 @@
   }
 
   function bindEvents() {
+    document.getElementById("activity-range").addEventListener("change", renderActivity);
     refreshButton?.addEventListener("click", loadData);
     usersSearch?.addEventListener("input", renderUsers);
     productsSearch?.addEventListener("input", renderProducts);
@@ -66,22 +67,31 @@
     try {
       const { data: sessionData } = await client.auth.getSession();
       const token = sessionData?.session?.access_token;
-      if (!token) throw new Error("La sesión expiró.");
+      if (!token) throw Object.assign(new Error("La sesión expiró."), { status: 401 });
 
       const response = await fetch("/api/admin-analytics", {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store"
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || "No se pudo cargar Analytics.");
+      if (!response.ok) throw Object.assign(new Error(payload.error || "No se pudo cargar Analytics."), { status: response.status });
 
       state.data = payload;
       renderMetrics();
+      renderActivity();
       renderUsers();
       renderProducts();
       renderPublishers();
       updatedLabel.textContent = `Actualizado ${formatDate(payload.generated_at)}`;
     } catch (error) {
+      if (error.status === 401 || error.status === 403) {
+        dashboard.hidden = true;
+        gate.hidden = false;
+        return deny(error.message);
+      }
+      updatedLabel.textContent = state.data
+        ? `Falló la actualización · Últimos datos: ${formatDate(state.data.generated_at)}`
+        : "Datos sin cargar. Volvé a intentar.";
       showToast(error.message || "No se pudo cargar Analytics.");
     } finally {
       state.loading = false;
@@ -100,6 +110,20 @@
     setText("metric-active-products", metrics.active_products);
     setText("metric-sold-products", metrics.sold_products);
     setText("metric-publishers", metrics.publishers);
+  }
+
+  function renderActivity() {
+    const range = Number(document.getElementById("activity-range").value);
+    const days = (state.data?.activity || []).slice(-range);
+    if (!days.length) return;
+    const peak = Math.max(1, ...days.map(day => Math.max(day.users, day.products)));
+    const shortDate = day => day.date.slice(8) + "/" + day.date.slice(5, 7);
+    const bars = days.map(day => `<div class="bar-pair" title="${shortDate(day)} · ${day.users} altas · ${day.products} publicaciones">
+      <i style="height:${100 * day.users / peak}%"></i><i style="height:${100 * day.products / peak}%"></i></div>`).join("");
+    document.getElementById("activity-chart").innerHTML = `<div class="plot" aria-hidden="true"><span class="peak">${peak}</span>${bars}</div>
+      <div class="axis"><span>${shortDate(days[0])}</span><span>${shortDate(days.at(-1))}</span></div>`;
+    document.getElementById("daily-values").innerHTML = days.map(day =>
+      `<tr><td>${shortDate(day)}</td><td>${day.users}</td><td>${day.products}</td></tr>`).join("");
   }
 
   function renderUsers() {
