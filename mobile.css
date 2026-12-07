@@ -295,7 +295,7 @@ html {
     bottom: max(8px, var(--mobile-safe-bottom));
     left: 8px;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: end;
     min-height: var(--mobile-nav-height);
     padding: 7px 8px;
@@ -1387,7 +1387,7 @@ html[data-theme="dark"] .cl-mobile-nav__item[aria-current="page"] {
  html body #preference-controls .preference-controls__button{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border:0!important;border-radius:11px!important;background:transparent!important;color:inherit!important;gap:4px!important}
  html body #preference-controls .preference-controls__theme-label{display:none!important}html body #preference-controls .preference-controls__language-label{display:inline!important;font-size:11px!important;font-weight:700!important}html body #preference-controls svg{display:block!important;width:17px!important;height:17px!important;fill:none!important;stroke:currentColor!important}
  html[data-theme="dark"] body #preference-controls.preference-controls{background:#3b2722!important;color:#e9f4f7!important;border-color:#3b2722!important}
- html body .cl-mobile-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ html body .cl-mobile-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
 }
 /* The home content uses the same mobile breakpoint as its header. */
 @media(max-width:980px){
@@ -1401,7 +1401,7 @@ html[data-theme="dark"] .cl-mobile-nav__item[aria-current="page"] {
  body.cl-marketplace .products-layout{grid-template-columns:minmax(0,1fr)!important}
  body.cl-marketplace .section-heading{flex-wrap:wrap!important;gap:12px!important}
  body.cl-marketplace .section-heading h2{font-size:clamp(24px,5vw,30px)!important;line-height:1.15!important}
- html body .cl-mobile-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ html body .cl-mobile-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
  html[data-theme] body .cl-mobile-nav .cl-mobile-nav__item--publish{background:#3b2722!important;color:#fff!important;box-shadow:none!important}
  html[data-theme] body .cl-mobile-nav .cl-mobile-nav__item--publish :is(svg,span){color:#fff!important;stroke:currentColor!important}
 }
