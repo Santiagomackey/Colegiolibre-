@@ -75,10 +75,10 @@
         <header class="wanted-section-head"><h1><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3h10l9 9-10 10-9-9Z"/><circle cx="8" cy="8" r="1"/></svg> Nuevo pedido</h1><p>Contanos qué material buscás para encontrar publicaciones que coincidan.</p></header>
         <div class="request-editor"><div class="request-fields">
         <section class="supply-import" aria-label="Importar lista escolar">
-          <label class="supply-upload">Subir lista del colegio<input type="file" id="school-list-file" accept="image/*,application/pdf,.pdf"><small>Foto o PDF · hasta 15 MB</small></label>
+          <label class="supply-upload">Subir lista del colegio<input type="file" id="school-list-file" accept="image/*,application/pdf,.pdf"><small>Foto o PDF · hasta 15 MB. Si la lista no tiene una tabla reconocible, la IA analiza el texto para detectar libros.</small></label>
           <p id="school-list-status" role="status"></p>
-          <div id="school-list-review" hidden><h3>Materiales de tu lista</h3><div id="school-list-rows"></div>
-            <button type="button" id="school-list-add">Agregar material</button>
+          <div id="school-list-review" hidden><h3>Libros de tu lista</h3><div id="school-list-rows"></div>
+            <button type="button" id="school-list-add">Agregar libro</button>
             <button type="button" id="school-list-cancel">Volver al pedido manual</button>
           </div>
         </section>
@@ -133,8 +133,8 @@
   </main>
   <script src="vendor/supabase.js?v=20261109-release25"></script>
   <script src="supabase.js?v=20261110-recovery31"></script>
-  <script src="/school-list-reader.js?v=1"></script>
-  <script src="/school-list-import.js?v=2"></script>
+  <script src="/school-list-reader.js?v=books-3"></script>
+  <script src="/school-list-import.js?v=books-3"></script>
   <script src="busco.js?v=school-list-1"></script>
   <script src="mobile-ui.js?v=20261111-more42"></script>
   <script src="/global-search.js?v=20261109-release25"></script>
