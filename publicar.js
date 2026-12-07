@@ -88,6 +88,7 @@ const sizeFieldLabel = document.querySelector("#size-field-label");
 const sizeSelect = document.querySelector("#talle-producto");
 const priceInput = document.querySelector("#precio");
 const locationSelect = document.querySelector("#ubicacion");
+const includeSchool = document.querySelector("#include-school");
 const otherLocationInput = document.querySelector("#ubicacion-otro");
 const bundleToggle = document.querySelector("#bundle-toggle");
 const bundleContents = document.querySelector("#bundle-contents");
@@ -341,9 +342,13 @@ async function ensurePublishAccess() {
   publishState.currentProfile = profile;
   publishState.currentSchool =
     await window.colegioLibreApi.getSchoolByCode(profile.school_code);
+  publishState.portalPath = await window.colegoPrivateSchoolPath(profile.school_code);
+  document.getElementById("school-destination").hidden = !publishState.portalPath;
+  includeSchool.checked = Boolean(requestedSchoolCode && publishState.portalPath);
+  includeSchool.disabled = !publishState.portalPath;
   configureLocationOptions(profile, publishState.currentSchool);
   const publicationContext =
-    `La publicación aparecerá en ${profile.school_name || "tu colegio"} y también podrá encontrarse por zona.`;
+    "Elegí la zona donde querés ofrecer tu producto.";
   pageSubtitle.textContent =
     window.colegioLibrePreferences?.language === "en"
       ? window.colegioLibrePreferences.translate(publicationContext)
@@ -365,7 +370,7 @@ function configureLocationOptions(profile, school) {
     ) {
       return;
     }
-    values.push({ value: cleanValue, label });
+    values.push({ value: cleanValue, label: cleanValue === "Ciudad de Buenos Aires" ? "CABA · Ciudad de Buenos Aires" : label });
   };
 
   addLocation(
@@ -381,12 +386,7 @@ function configureLocationOptions(profile, school) {
     `${isEnglish ? "Province" : "Provincia"}: ${school?.province || ""}`
   );
 
-  if (!values.length) {
-    addLocation(
-      profile?.school_name,
-      `${isEnglish ? "Near" : "Cerca de"} ${profile?.school_name || (isEnglish ? "your school" : "tu colegio")}`
-    );
-  }
+  addLocation("Ciudad de Buenos Aires", "CABA · Ciudad de Buenos Aires");
 
   locationSelect.innerHTML = "";
   values.forEach(({ value, label }) => {
@@ -481,6 +481,7 @@ function populateFormForEditing(product) {
   const matchingLocation = Array.from(locationSelect.options).some(
     (option) => option.value === product.location
   );
+  includeSchool.checked = Boolean(publishState.portalPath && product.school_code);
   const customLocation = product.custom_location || "";
 
   if (customLocation || (product.location && !matchingLocation)) {
@@ -646,7 +647,7 @@ async function processCameraPhoto(file) {
     return;
   }
   try {
-    const { scanCover } = await import("/book-scan.js?v=1");
+    const { scanCover } = await import("/book-scan.js?v=2");
     const selected = await scanCover(file);
     if (selected) setImages([selected]);
   } catch {
@@ -1101,6 +1102,11 @@ async function handleSubmit(event) {
   try {
     const title = titleInput.value.trim();
     const priceValue = Number(priceInput.value);
+    if (locationSelect.value === "otro" && !otherLocationInput.value.trim()) {
+      showToast("Escribí la localidad o elegí una zona de la lista.");
+      otherLocationInput.focus();
+      return;
+    }
     const finalLocation = getFinalLocation();
     const category = categorySelect.value;
     const edition = category === "Libros" ? document.getElementById("book-edition").value.trim() : "";
@@ -1221,7 +1227,13 @@ async function handleSubmit(event) {
 
     const nowIso = new Date().toISOString();
 
+    const toSchool = Boolean(publishState.portalPath && includeSchool.checked);
     const editableProductFields = {
+      school: toSchool ? profile.school_name : null,
+      school_name: toSchool ? profile.school_name : null,
+      school_code: toSchool ? profile.school_code : null,
+      zone: finalLocation,
+      zone_code: finalLocation,
       title: title,
       category: category,
       condition: getSelectedCondition(),
@@ -1283,16 +1295,11 @@ async function handleSubmit(event) {
 
     const product = {
       ...editableProductFields,
-      school: profile.school_name || null,
-      school_code: profile.school_code || null,
-      school_name: profile.school_name || null,
       seller_name:
         profile.name ||
         "Usuario ColeGo",
 
       user_id: user.id,
-      zone: profile.zone_code || null,
-      zone_code: profile.zone_code || null,
       country: "Argentina",
       status: "paused",
       moderation_status: "pending",
@@ -1324,7 +1331,7 @@ async function handleSubmit(event) {
       window.location.href = requestChat ? "/mensajes?id=" + encodeURIComponent(requestChat) :
         moderationResult?.decision !== "approved"
           ? "perfil.html"
-          : `colegio.html?code=${encodeURIComponent(profile.school_code)}`;
+          : toSchool ? publishState.portalPath : "/explorar?" + new URLSearchParams({scope:"zone", zone:finalLocation});
     }, moderationResult?.decision === "approved" ? 900 : 1800);
   } catch (error) {
     console.error(

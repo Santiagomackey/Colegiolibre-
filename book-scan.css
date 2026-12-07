@@ -16,3 +16,6 @@
 .scan-actions button:first-child { margin-right:auto; }
 .scan-actions button:last-child { background:#ffca50; font-weight:700; }
 #cover-scanner [hidden] { display:none; }
+
+.scan-stage canvas.scan-lens { position:absolute; top:4px; z-index:2; pointer-events:none; aspect-ratio:1; border:2px solid white; border-radius:50%; box-shadow:0 2px 8px #33292070; }
+#school-destination[hidden] { display:none !important; }

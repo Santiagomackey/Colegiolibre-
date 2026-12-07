@@ -15,6 +15,7 @@ export async function scanCover(file) {
   const stage = dialog.querySelector(".scan-stage");
   const canvas = stage.querySelector("canvas");
   const overlay = stage.querySelector("svg");
+  const lens = stage.querySelector(".scan-lens");
   const handles = stage.querySelector(".scan-handles");
   const hint = dialog.querySelector("#scan-hint");
   const next = dialog.querySelector('[data-action="next"]');
@@ -36,12 +37,36 @@ export async function scanCover(file) {
       handles.children[i].style.top = 100*p.y + "%";
     });
   }
+  function magnify(i) {
+    const point = corners[i];
+    const rect = canvas.getBoundingClientRect();
+    const size = Math.min(96, rect.width * .4);
+    const sourceSpan = size * source.width / rect.width / 3;
+    const ctx = lens.getContext("2d");
+    ctx.fillStyle = "#302d2a";
+    ctx.fillRect(0,0,lens.width,lens.height);
+    ctx.drawImage(source, point.x*source.width-sourceSpan/2, point.y*source.height-sourceSpan/2,
+      sourceSpan,sourceSpan,0,0,lens.width,lens.height);
+    const mid = lens.width / 2;
+    ctx.beginPath();
+    for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      ctx.moveTo(mid+dx*5,mid+dy*5);
+      ctx.lineTo(mid+dx*23,mid+dy*23);
+    }
+    ctx.strokeStyle = "#37271f"; ctx.lineWidth = 5; ctx.stroke();
+    ctx.strokeStyle = "white"; ctx.lineWidth = 2; ctx.stroke();
+    lens.style.width = size + "px";
+    lens.style.right = point.x < .5 ? "4px" : "auto";
+    lens.style.left = point.x < .5 ? "auto" : "4px";
+    lens.hidden = false;
+  }
   function move(i,x,y) {
     const candidate = corners.slice();
     candidate[i] = { x:Math.max(0,Math.min(1,x)), y:Math.max(0,Math.min(1,y)) };
     if (validCorners(candidate)) { corners = candidate; drawHandles(); }
   }
   function edit() {
+    lens.hidden = true;
     preview = false;
     overlay.hidden = false;
     overlay.style.display = "";
@@ -62,6 +87,7 @@ export async function scanCover(file) {
     hint.textContent = "No pudimos procesar esta foto. Podés usar la original o sacar otra.";
   }
   function showPreview() {
+    lens.hidden = true;
     const distance = (a,b) => Math.hypot((a.x-b.x)*source.width,(a.y-b.y)*source.height);
     const [a,b,c,d] = corners;
     const width = Math.max(2, Math.round(Math.max(distance(a,b),distance(d,c))));
@@ -128,11 +154,15 @@ export async function scanCover(file) {
       button.type = "button";
       button.className = "scan-handle";
       button.setAttribute("aria-label","Esquina " + names[i] + ". Usá las flechas para moverla.");
-      on(button,"pointerdown", e => { button.setPointerCapture(e.pointerId); });
+      on(button,"pointerdown", e => { if (worker) return; button.setPointerCapture(e.pointerId); magnify(i); });
+      for (const event of ["pointerup","pointercancel","lostpointercapture","blur","keyup"]) {
+        on(button,event,() => { lens.hidden = true; });
+      }
       on(button,"pointermove", e => {
         if (!button.hasPointerCapture(e.pointerId) || worker) return;
         const r=canvas.getBoundingClientRect();
         move(i,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
+        magnify(i);
       });
       on(button,"keydown", e => {
         const step = e.shiftKey ? .03 : .005;
@@ -140,6 +170,7 @@ export async function scanCover(file) {
         if (!delta || worker) return;
         e.preventDefault();
         move(i,corners[i].x+delta[0],corners[i].y+delta[1]);
+        magnify(i);
       });
       handles.append(button);
     });
@@ -149,6 +180,7 @@ export async function scanCover(file) {
   load().catch(() => { if (!listeners.signal.aborted) fail(); });
   try { await closed; return result; }
   finally {
+    lens.hidden = true;
     listeners.abort();
     worker?.terminate();
     URL.revokeObjectURL(url);
