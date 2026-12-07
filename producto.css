@@ -1392,3 +1392,10 @@ input:focus-visible {
     padding-inline: 0;
   }
 }
+
+.gallery-stage__media { overflow: hidden; }
+.gallery-stage__media.is-zoomed { cursor: zoom-in; }
+.gallery-stage__media.is-zoomed #main-product-image { transform: scale(2.4); }
+@media (prefers-reduced-motion: no-preference) {
+  #main-product-image { transition: transform 140ms ease-out; }
+}
