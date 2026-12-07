@@ -114,7 +114,7 @@ html[data-theme] body.mobile-explore main .ex-hero h1 { font-size: clamp(1.85rem
 .mobile-explore #filters-summary { margin-left:auto; border-radius:99px; border:1px solid #d9cec2; color:#392a23; background:#fff; min-height:40px; padding:7px 16px; font:600 .87rem Inter,sans-serif; cursor:pointer; }
 #filters-summary::after { content:""; display:inline-block; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg); margin-left:10px; }
 #filters-summary[aria-expanded="true"]::after { transform:rotate(225deg); }
-html[data-theme] body.mobile-explore .results #catalog-filters { position:static; display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:12px 16px; padding:18px; margin-bottom:20px; background:#fcfaf6; border-radius:16px; }
+html[data-theme] body.mobile-explore .results #catalog-filters { position:static; display:grid; gap:14px; padding:18px; margin-bottom:20px; background:#fcfaf6; border-radius:16px; }
 html[data-theme] body.mobile-explore #catalog-filters[hidden] { display:none !important; }
 #catalog-filters label { margin:0; }
 #catalog-filters :is(input,select) { min-height:40px; }
@@ -137,4 +137,23 @@ html[data-theme] body.mobile-explore .results .grid .price { font-size:1.3rem; l
   .mobile-explore .grid h3 { font-size:.88rem; }
   .mobile-explore .results-head { flex-wrap:wrap; gap:8px; }
   #catalog-filters :is(input,select) { font-size:16px; }
+}
+
+#catalog-filters > .catalog-filter-fields,
+#catalog-filters > #academic-filters { grid-column:1 / -1; min-width:0; }
+#catalog-filters > #academic-filters { margin:0; padding:0; }
+#academic-filters > summary { padding:12px 0 0; }
+#academic-filters[open] .catalog-filter-fields { margin-top:12px; }
+#catalog-filters .catalog-filter-fields {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:12px 16px;
+}
+#catalog-filters .catalog-filter-fields label { min-width:0; }
+@media (max-width:800px) {
+  #catalog-filters .catalog-filter-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #catalog-filters .catalog-filter-fields > label:last-child { grid-column:1 / -1; }
+}
+@media (max-width:360px) {
+  #catalog-filters .catalog-filter-fields { grid-template-columns:minmax(0,1fr); }
 }
