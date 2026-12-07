@@ -294,3 +294,6 @@ html[data-native-app] .materials-footer { display: none; }
   html body .cl-site-header .cl-site-search {margin-left:0!important;width:100%!important}
   html body .cl-site-header.cl-transition-header:not(.cl-header-compact) .cl-site-top {width:calc(100% - 24px);margin-inline:0}
 }
+
+.materials-request[hidden], .materials-show-more[hidden] { display:none !important; }
+.materials-show-more { align-self:flex-start; padding:8px 12px; color:var(--ink); background:white; border:1px solid #c5dadd; border-radius:20px; font:inherit; font-weight:600; cursor:pointer; }
