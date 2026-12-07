@@ -7,6 +7,7 @@
 .checkout-grid h2,.school-application .request-fields legend { color:#331e17; margin:0 0 12px; font-size:22px; font-weight:750; letter-spacing:-.03em; line-height:1.25; }
 .school-application .request-fields { margin:0 0 22px; }
 .school-application form .request-fields label { color:inherit; margin:0 0 5px; gap:5px; font-size:16px; font-weight:650; }
+.school-application form .request-fields > .neighborhood-field { display:grid; margin-top:16px; gap:5px; }
 .school-application .request-fields > label:has(input[type=email]) { margin:12px 0 0; }
 .school-application form .request-fields :is(input[type=search],input[type=email]) { height:38px; min-height:38px; padding:6px 12px; border:1px solid #cbbbad; border-radius:6px; font:400 16px/1.3 Inter,sans-serif; }
 .checkout-includes { padding:12px 16px; background:#f4eee6; border-radius:9px; }
