@@ -18,6 +18,7 @@
     font-family:system-ui,sans-serif;
   }
   #app-tab-bar .cl-mobile-nav__item {
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
     width:100%; min-width:0; height:50px; margin:0; padding:3px 0;
     color:#624e43 !important; -webkit-text-fill-color:currentColor !important;
