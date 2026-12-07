@@ -112,9 +112,6 @@
     marker.style.cssText = "position:absolute;inset:0;border-radius:inherit;background:#e2f1f4;pointer-events:none;z-index:-1";
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (typeof marker.animate !== "function") return;
-    const duration = 165;
-    const storageKey = "colego-tab-slide";
-    let started = 0;
     let selected = active;
     let animation;
 
@@ -123,67 +120,36 @@
       marker.remove();
       active.style.removeProperty("background");
       selected = active;
-      started = 0;
     }
 
-    function slide(from, to, elapsed = 0) {
-      if (reduced.matches || elapsed >= duration) return;
-      const start = from.getBoundingClientRect();
-      const end = to.getBoundingClientRect();
+    function select(event) {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey ||
+          event.shiftKey || event.defaultPrevented || event.isPrimary === false || reduced.matches) return;
+      const target = event.target.closest("a[data-mobile-nav-key]");
+      if (!target || selected === target) return;
+      const start = active.getBoundingClientRect();
+      const end = target.getBoundingClientRect();
       if (!start.width || !end.width) return;
       const bounds = nav.getBoundingClientRect();
-      const left = start.left - bounds.left - nav.clientLeft;
-      const distance = end.left - start.left;
+      const previousX = marker.isConnected ? marker.getBoundingClientRect().left - start.left : 0;
+      animation?.cancel();
       marker.style.inset = "auto";
-      marker.style.left = left + "px";
+      marker.style.left = (start.left - bounds.left - nav.clientLeft) + "px";
       marker.style.top = (start.top - bounds.top - nav.clientTop) + "px";
       marker.style.width = start.width + "px";
       marker.style.height = start.height + "px";
       marker.style.borderRadius = getComputedStyle(active).borderRadius;
+      if (!marker.isConnected) nav.prepend(marker);
       active.style.setProperty("background", "transparent", "important");
-      nav.prepend(marker);
-      animation?.cancel();
+      const offset = end.left - start.left + (end.width - start.width) / 2;
       animation = marker.animate([
-        {transform:"translateX(0)", width:start.width+"px"},
-        {transform:"translateX("+distance+"px)", width:end.width+"px"}
-      ], {duration, easing:"cubic-bezier(.22,.75,.26,1)", fill:"both"});
-      animation.currentTime = elapsed;
-      if (to === active) animation.onfinish = reset;
-    }
-
-    function targetFor(event) {
-      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey ||
-          event.shiftKey || event.defaultPrevented || event.isPrimary === false) return;
-      return event.target.closest("a[data-mobile-nav-key]");
-    }
-    function begin(target) {
-      if (!target || target === selected) return;
-      reset();
+        {transform:"translateX("+previousX+"px)"},
+        {transform:"translateX("+offset+"px)"}
+      ], {duration:125, easing:"cubic-bezier(.2,.8,.25,1)", fill:"both"});
       selected = target;
-      started = Date.now();
-      slide(active, target);
     }
-    nav.addEventListener("pointerdown", event => begin(targetFor(event)), {passive:true});
-    nav.addEventListener("click", event => {
-      const target = targetFor(event);
-      if (!target || target === active || reduced.matches) return;
-      begin(target);
-      try {
-        sessionStorage.setItem(storageKey, JSON.stringify({
-          from: active.dataset.mobileNavKey, to: target.dataset.mobileNavKey, started
-        }));
-      } catch {}
-    });
-    try {
-      const last = JSON.parse(sessionStorage.getItem(storageKey));
-      sessionStorage.removeItem(storageKey);
-      if (last?.to === active.dataset.mobileNavKey) {
-        const from = Array.from(nav.querySelectorAll("a")).find(link => link.dataset.mobileNavKey === last.from);
-        if (from) requestAnimationFrame(() => {
-          if (selected === active) slide(from, active, Math.max(0, Date.now() - last.started));
-        });
-      }
-    } catch {}
+    nav.addEventListener("pointerdown", select, {passive:true});
+    nav.addEventListener("click", select);
     nav.addEventListener("pointercancel", reset);
     window.addEventListener("pointerup", event => {
       if (selected !== active && !selected.contains(document.elementFromPoint(event.clientX,event.clientY))) reset();
@@ -198,10 +164,12 @@
     const nav = document.createElement("nav");
     if (appMode || mobileHome) {
       nav.id = "app-tab-bar";
-      const sheet = document.createElement("link");
-      sheet.rel = "stylesheet";
-      sheet.href = "/app-tab-bar.css?v=5-tabs-slide";
-      document.head.appendChild(sheet);
+      if (!document.querySelector("link[data-app-tab-style]")) {
+        const sheet = document.createElement("link");
+        sheet.rel = "stylesheet";
+        sheet.href = "/app-tab-bar.css?v=stable-tabs-1";
+        document.head.appendChild(sheet);
+      }
       document.body.classList.add("has-app-tabs");
       if (mobileHome && !appMode) document.body.classList.add("browser-home-tabs");
     }
@@ -236,7 +204,7 @@
     animateTabSelection(nav);
   }
 
-  if (document.readyState === "loading") {
+  if (!document.body) {
     document.addEventListener("DOMContentLoaded", createNavigation, { once: true });
   } else {
     createNavigation();
