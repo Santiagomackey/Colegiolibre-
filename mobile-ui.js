@@ -31,6 +31,7 @@
 
   const icons = {
     home: '<path d="m3.5 10 8.5-7 8.5 7"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-7h5v7"/>',
+    explore: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     message: '<path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2Z"/><path d="M8 9h8M8 13h5"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>'
@@ -46,6 +47,7 @@
     return document.documentElement.dataset.language === "en"
     ? {
         home: "Home",
+        explore: "Explore",
         publish: "Sell",
         messages: "Messages",
         more: "More",
@@ -53,6 +55,7 @@
       }
     : {
         home: "Inicio",
+        explore: "Explorar",
         publish: "Publicar",
         messages: "Mensajes",
         more: "Más",
@@ -62,6 +65,8 @@
 
   const activeByPage = {
     "/": "home",
+    "/explorar": "explore",
+    "/producto": "explore",
     "/publicar": "publish",
     "/mensajes": "messages",
     "/perfil": "more",
@@ -78,6 +83,7 @@
 
   const links = [
     { href: "/", icon: "home", key: "home" },
+    { href: "/explorar", icon: "explore", key: "explore" },
     { href: "/publicar", icon: "plus", key: "publish", primary: true, requiresAuth: true },
     { href: "/mensajes", icon: "message", key: "messages", requiresAuth: true },
     { href: "/mas", icon: "menu", key: "more" }
@@ -105,51 +111,84 @@
     marker.setAttribute("aria-hidden", "true");
     marker.style.cssText = "position:absolute;inset:0;border-radius:inherit;background:#e2f1f4;pointer-events:none;z-index:-1";
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (typeof marker.animate !== "function") return;
+    const duration = 165;
+    const storageKey = "colego-tab-slide";
+    let started = 0;
     let selected = active;
+    let animation;
 
-    function select(target) {
-      if (!target || target === selected) return;
-      const start = active.getBoundingClientRect();
-      const end = target.getBoundingClientRect();
-      if (!start.width || !end.width) return;
-      if (!marker.isConnected) {
-        const bounds = nav.getBoundingClientRect();
-        marker.style.inset = "auto";
-        marker.style.left = (start.left - bounds.left - nav.clientLeft) + "px";
-        marker.style.top = (start.top - bounds.top - nav.clientTop) + "px";
-        marker.style.width = start.width + "px";
-        marker.style.height = start.height + "px";
-        marker.style.borderRadius = getComputedStyle(active).borderRadius;
-        active.style.setProperty("background", "transparent", "important");
-        nav.prepend(marker);
-      }
-      marker.style.transition = reduced.matches ? "none" : "transform 135ms cubic-bezier(.2,.8,.3,1)";
-      // Measure after attachment so the first transition has a painted start position.
-      marker.getBoundingClientRect();
-      const offset = end.left - start.left + (end.width - start.width) / 2;
-      marker.style.transform = "translate3d(" + offset + "px,0,0)";
-      selected = target;
+    function reset() {
+      animation?.cancel();
+      marker.remove();
+      active.style.removeProperty("background");
+      selected = active;
+      started = 0;
     }
 
-    function touched(event) {
+    function slide(from, to, elapsed = 0) {
+      if (reduced.matches || elapsed >= duration) return;
+      const start = from.getBoundingClientRect();
+      const end = to.getBoundingClientRect();
+      if (!start.width || !end.width) return;
+      const bounds = nav.getBoundingClientRect();
+      const left = start.left - bounds.left - nav.clientLeft;
+      const distance = end.left - start.left;
+      marker.style.inset = "auto";
+      marker.style.left = left + "px";
+      marker.style.top = (start.top - bounds.top - nav.clientTop) + "px";
+      marker.style.width = start.width + "px";
+      marker.style.height = start.height + "px";
+      marker.style.borderRadius = getComputedStyle(active).borderRadius;
+      active.style.setProperty("background", "transparent", "important");
+      nav.prepend(marker);
+      animation?.cancel();
+      animation = marker.animate([
+        {transform:"translateX(0)", width:start.width+"px"},
+        {transform:"translateX("+distance+"px)", width:end.width+"px"}
+      ], {duration, easing:"cubic-bezier(.22,.75,.26,1)", fill:"both"});
+      animation.currentTime = elapsed;
+      if (to === active) animation.onfinish = reset;
+    }
+
+    function targetFor(event) {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey ||
           event.shiftKey || event.defaultPrevented || event.isPrimary === false) return;
-      select(event.target.closest("a[data-mobile-nav-key]"));
+      return event.target.closest("a[data-mobile-nav-key]");
     }
-    nav.addEventListener("pointerdown", touched, {passive:true});
-    nav.addEventListener("click", touched);
-    function reset() {
-      if (marker.isConnected) {
-        marker.remove();
-        active.style.removeProperty("background");
+    function begin(target) {
+      if (!target || target === selected) return;
+      reset();
+      selected = target;
+      started = Date.now();
+      slide(active, target);
+    }
+    nav.addEventListener("pointerdown", event => begin(targetFor(event)), {passive:true});
+    nav.addEventListener("click", event => {
+      const target = targetFor(event);
+      if (!target || target === active || reduced.matches) return;
+      begin(target);
+      try {
+        sessionStorage.setItem(storageKey, JSON.stringify({
+          from: active.dataset.mobileNavKey, to: target.dataset.mobileNavKey, started
+        }));
+      } catch {}
+    });
+    try {
+      const last = JSON.parse(sessionStorage.getItem(storageKey));
+      sessionStorage.removeItem(storageKey);
+      if (last?.to === active.dataset.mobileNavKey) {
+        const from = Array.from(nav.querySelectorAll("a")).find(link => link.dataset.mobileNavKey === last.from);
+        if (from) requestAnimationFrame(() => {
+          if (selected === active) slide(from, active, Math.max(0, Date.now() - last.started));
+        });
       }
-      selected = active;
-    }
+    } catch {}
     nav.addEventListener("pointercancel", reset);
     window.addEventListener("pointerup", event => {
       if (selected !== active && !selected.contains(document.elementFromPoint(event.clientX,event.clientY))) reset();
     }, {passive:true});
-    window.addEventListener("pageshow", reset);
+    window.addEventListener("pageshow", event => { if (event.persisted) reset(); });
   }
 
   function createNavigation() {
@@ -161,7 +200,7 @@
       nav.id = "app-tab-bar";
       const sheet = document.createElement("link");
       sheet.rel = "stylesheet";
-      sheet.href = "/app-tab-bar.css?v=4-tabs";
+      sheet.href = "/app-tab-bar.css?v=5-tabs-slide";
       document.head.appendChild(sheet);
       document.body.classList.add("has-app-tabs");
       if (mobileHome && !appMode) document.body.classList.add("browser-home-tabs");
