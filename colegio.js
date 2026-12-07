@@ -3,13 +3,11 @@
 const {
   FALLBACK_PRODUCT_IMAGE,
   escapeHtml,
-  fetchFavoriteIds,
   formatPrice,
   getCurrentProfile,
   getCurrentUser,
   getInitials,
   getSchoolByCode,
-  safeProductRecord,
   toggleFavorite
 } = window.colegioLibreApi;
 
@@ -212,41 +210,12 @@ async function refreshSchoolProducts() {
 }
 
 async function loadSchoolProducts() {
-  const client = window.colegioLibreSupabase;
-  const codes = [schoolCode, state.school.code, state.school.database_code, state.school.community_code];
-  try {
-    if (state.school.community_code) {
-      const { data: schools, error } = await client.from("schools")
-        .select("code")
-        .eq("community_code", state.school.community_code)
-        .eq("is_active", true);
-      if (error) throw error;
-      codes.push(...(schools || []).map((school) => school.code));
-    }
-    const schoolCodes = [...new Set(codes.filter(Boolean).flatMap((code) => {
-      const value = String(code).trim();
-      return [value, value.toUpperCase(), value.toLowerCase()];
-    }).filter(Boolean))];
-    const { data, error } = await client.from("products")
-      .select("*")
-      .in("school_code", schoolCodes)
-      .not("user_id", "is", null)
-      .order("created_at", { ascending: false });
-    if (error) throw error;
-    state.products = (data || []).map(safeProductRecord).filter((product) =>
-      product.moderation_status === "approved" &&
-      (product.status === "available" || product.status === "reserved")
-    );
-    state.productsLoadFailed = false;
-  } catch (error) {
-    console.error("Error cargando productos del colegio:", error);
-    state.products = [];
-    state.productsLoadFailed = true;
-  }
-
-  state.favoriteIds = state.products.length
-    ? await fetchFavoriteIds(state.products.map((product) => product.id))
-    : new Set();
+  // School inventory is served by the subscription-checked portal endpoint.
+  const portal = await window.colegoPrivateSchoolPath?.(schoolCode);
+  if (portal) { window.location.replace(portal); }
+  state.products = [];
+  state.favoriteIds = new Set();
+  state.productsLoadFailed = false;
 }
 
 function renderHero() {
@@ -391,7 +360,14 @@ function renderProducts() {
 
   if (!products.length) {
     elements.emptyState.hidden = state.productsLoadFailed;
-    document.getElementById("ask-school").href = "/busco?" + new URLSearchParams({scope:"school", school:schoolCode, title:state.searchTerm || state.selectedCategory, category:state.selectedCategory}) + "#crear-pedido";
+    const params = new URLSearchParams();
+    if (state.school?.zone_code) {
+      params.set("scope","zone");
+      params.set("zone",state.school.zone_code);
+    }
+    if (state.searchTerm) params.set("q",state.searchTerm);
+    if (state.selectedCategory) params.set("category",state.selectedCategory);
+    document.getElementById("ask-school").href = "/explorar?" + params;
     return;
   }
 
