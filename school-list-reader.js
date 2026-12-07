@@ -60,7 +60,7 @@ function schoolBookPage(items) {
     const name = pending.filter(c=>c.x>=left && c.x<right).map(c=>c.text).join(' ').replace(/^[“"]|[”"]$/g,'').trim();
     const note = pending.filter(c=>c.x>=notesLeft).map(c=>c.text).join(' ');
     if (name.length >= 3 && name.length <= 120 && /\p{L}/u.test(name) &&
-        !reject.test(name) && !(/^[–—-]$/.test(anchor.text) && reject.test(note))) books.push(name);
+        !reject.test(name) && !(/^[–—-]$/.test(anchor.text) && reject.test(note))) books.push({title:name, isbn:/^[–—-]$/.test(anchor.text) ? "" : anchor.text.replace(/[\s-]/g,"").toUpperCase()});
     pending = [];
   }
   // Unfamiliar or incomplete tables go through the text classifier.
@@ -79,7 +79,7 @@ function schoolBookPage(items) {
       if (!chunk.trim()) return;
       const response = await fetch('/api/school-list-books',{
         method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
-        body:JSON.stringify({text:chunk})
+        body:JSON.stringify({text:chunk, includeIsbn:true})
       });
       const result = await response.json().catch(()=>({}));
       if (!response.ok || !Array.isArray(result.books)) throw Error(result.error || 'No pudimos leer la lista con IA.');
@@ -135,7 +135,7 @@ function schoolBookPage(items) {
         }
         page.cleanup();
       }
-      return booksOnly ? [...new Set(lines)] : lines.join('\n');
+      return booksOnly ? lines : lines.join('\n');
     } finally { await worker?.terminate(); await pdf?.destroy(); }
   }
   window.readSchoolList = read;
