@@ -39,7 +39,7 @@
       });
       card.innerHTML = `<div class="media"><img src="${escape(image)}" alt="" loading="lazy"><span class="badge">${escape(product.condition || 'Usado')}</span></div>
         <div class="body"><h3 data-product-title translate="no">${escape(product.title || 'Producto sin título')}</h3>
-        <p class="price">${price}${product.bundle_contents ? " · Lote completo" : ""}</p><div class="meta">${escape(labels[product.category] || product.category || 'Otros')} · ${escape(product.school_name || product.location || 'Colegio no especificado')}</div></div>`;
+        <p class="price">${price}${product.bundle_contents ? " <small>· Lote completo</small>" : ""}</p><div class="meta">${escape(labels[product.category] || product.category || 'Otros')} · ${escape(product.location || product.school_name || 'Zona sin especificar')}</div></div>`;
       card.querySelector('img').addEventListener('error', event => {
         event.target.src = '/images/product-placeholder.svg';
       }, { once: true });
@@ -64,6 +64,9 @@
       grid.replaceChildren();
       $('#count').textContent = '';
     }
+    document.querySelectorAll('.chips [data-category]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.category === state.category));
+    });
     $('#result-title').textContent = state.q ? `Resultados para “${state.q}”` : state.category || 'Publicaciones';
     const url = new URL(location.href);
     url.search = '';
@@ -159,9 +162,9 @@
     state.q = $('#ex-q').value.trim().slice(0, 120);
     refresh();
   });
-  document.querySelectorAll('[data-q]').forEach(button => button.addEventListener('click', () => {
-    state.q = button.dataset.q;
-    $('#ex-q').value = state.q;
+  document.querySelectorAll('.chips [data-category]').forEach(button => button.addEventListener('click', () => {
+    state.category = button.dataset.category;
+    $('#f-category').value = state.category;
     refresh();
   }));
   $('#clear').addEventListener('click', () => {
@@ -173,10 +176,11 @@
     refresh();
   });
   $('#load-more').addEventListener('click', () => void load(true));
-  const media = matchMedia('(max-width:900px)');
-  const resize = () => { $('#catalog-filters').open = !media.matches; };
-  resize();
-  media.addEventListener('change', resize);
+  $('#filters-summary').addEventListener('click', () => {
+    const filters = $('#catalog-filters');
+    filters.hidden = !filters.hidden;
+    $('#filters-summary').setAttribute('aria-expanded', String(!filters.hidden));
+  });
   window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
   void load();
 })();
