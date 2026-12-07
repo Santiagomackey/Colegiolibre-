@@ -12,6 +12,7 @@
   function selected() {
     return [...rows.children].filter(row => row.querySelector('[type=checkbox]').checked).map(row => ({
       title: row.querySelector('[type=text]').value.trim(),
+      isbn: row.querySelector('[data-isbn]').value.trim().replace(/[\s-]/g,'').toUpperCase(),
       quantity: Number(row.querySelector('[type=number]').value)
     }));
   }
@@ -33,18 +34,34 @@
     title.focus();
   };
 
-  function addRow(name, quantity) {
+  function addRow(name, quantity, isbn = '') {
     const row = document.createElement('div');
     row.className = 'supply-row';
     row.innerHTML = '<input type="checkbox" checked aria-label="Incluir material"><input type="text" required minlength="3" maxlength="120" aria-label="Material y edición"><input type="number" required min="1" max="999" aria-label="Cantidad"><a target="_blank" rel="noopener">Ver usados</a>';
     const [check,material,count] = row.querySelectorAll('input');
     material.value = name;
     count.value = quantity;
+    const isbnField = document.createElement('input');
+    isbnField.type = 'text';
+    isbnField.dataset.isbn = '';
+    isbnField.maxLength = 32;
+    isbnField.placeholder = 'ISBN (opcional)';
+    isbnField.setAttribute('aria-label','ISBN del libro');
+    isbnField.value = isbn;
     const link = row.querySelector('a');
+    row.insertBefore(isbnField,link);
+    check.addEventListener('change', () => {
+      if (check.checked) return;
+      const next = row.nextElementSibling || row.previousElementSibling;
+      row.remove();
+      message.textContent = rows.children.length ? 'Libros elegidos: ' + rows.children.length + '.' : 'La lista está vacía. Podés agregar un libro a mano.';
+      (next?.querySelector('[type=checkbox]') || document.getElementById('school-list-add')).focus();
+      form.dispatchEvent(new Event('input',{bubbles:true}));
+    });
     function sync() {
       material.disabled = count.disabled = !check.checked;
       check.setAttribute('aria-label','Incluir '+material.value);
-      link.href = '/explorar?q='+encodeURIComponent(material.value.trim());
+      link.href = '/explorar?q='+encodeURIComponent(isbnField.value.trim() || material.value.trim());
     }
     row.addEventListener('input',sync);
     sync();
@@ -64,7 +81,15 @@
     try {
       const books = await window.readSchoolList(file, text => { message.textContent=text; }, true);
       rows.replaceChildren();
-      for (const book of new Set(books)) addRow(book,1);
+      const seen = new Set();
+      for (const book of books) {
+        const name = typeof book === 'string' ? book : book.title;
+        const isbn = book.isbn || '';
+        const key = JSON.stringify([name,isbn]);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        addRow(name,1,isbn);
+      }
       active=true;panel.hidden=false;
       title.dispatchEvent(new Event('input',{bubbles:true}));
       title.disabled=true;title.closest('label').hidden=true;
