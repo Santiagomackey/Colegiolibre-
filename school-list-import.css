@@ -7,3 +7,5 @@
 .supply-row input[type=checkbox] {width:18px;height:18px}
 .supply-row a {grid-column:2;font-size:.85rem}
 .supply-import button {margin:.25rem .3rem .25rem 0}
+
+.supply-row [data-isbn] {grid-column:2 / -1}
