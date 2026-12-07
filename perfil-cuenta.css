@@ -438,10 +438,10 @@ html[data-theme] body.mobile-profile > .publication-menu__dropdown {
 #account-requests .offer-links a:first-child { background:#fffaf2; }
 @media (max-width:700px) { .match-option > .offer-links { grid-column:2; } }
 
-html[data-theme] body.mobile-profile[data-account-view="settings"] .profile-sidebar {
+html[data-theme] body.mobile-profile .profile-sidebar[hidden] {
   display: none;
 }
-html[data-theme] body.mobile-profile[data-account-view="settings"] .page-layout {
+html[data-theme] body.mobile-profile .page-layout {
   grid-template-columns: minmax(0, 1fr);
   max-width: 940px;
 }
