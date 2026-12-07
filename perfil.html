@@ -37,18 +37,10 @@
 <link rel="stylesheet" href="/chrome-theme.css?v=20261109-nav-language">
 <link rel="stylesheet" href="/transfer.css?v=ventas-lista-1"><link rel="stylesheet" href="/site-header.css?v=app-footer-1">
 <link rel="stylesheet" href="/marketplace-layout.css?v=3">
-<link rel="stylesheet" href="/perfil-cuenta.css?v=ajustes-directos-1">
+<link rel="stylesheet" href="/perfil-cuenta.css?v=cuenta-directa-2">
 <link rel="stylesheet" href="/retiros.css?v=1"><link rel="stylesheet" href="/pedido-compartido.css?v=1">
 </head>
   <body class="mobile-subpage mobile-profile">
-    <script>
-      {
-        const params = new URLSearchParams(location.search);
-        if (params.get("view") === "settings" && params.get("section") !== "cobro" && location.hash !== "#datos-cobro") {
-          document.body.dataset.accountView = "settings";
-        }
-      }
-    </script>
 <header class="cl-site-header" data-no-translate>
  <div class="cl-site-top">
   <a class="cl-site-brand" href="/" data-site-label="home" aria-label="Inicio"><img src="/images/colego-logo.svg" alt="ColeGo" fetchpriority="high"></a>
@@ -169,7 +161,7 @@
     
 
     <div class="page-layout site-shell">
-      <aside class="profile-sidebar" id="profile-sidebar" aria-label="Panel de cuenta">
+      <aside hidden class="profile-sidebar" id="profile-sidebar" aria-label="Panel de cuenta">
         <div class="profile-card">
   <div class="profile-avatar" id="profile-avatar" aria-hidden="true">?</div>
 
