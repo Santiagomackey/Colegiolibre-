@@ -82,7 +82,11 @@
       const client = window.colegioLibreSupabase;
       let query = client.from('products').select('*', { count: 'exact' })
         .eq('status', 'available').or('moderation_status.eq.approved,moderation_status.is.null');
-      if (state.q) {
+      const isbn = state.q.replace(/[\s-]/g,'').toUpperCase();
+      const searchingIsbn = /^(?:[0-9]{9}[0-9X]|97[89][0-9]{10})$/.test(isbn);
+      if (searchingIsbn) {
+        query = query.eq('isbn', isbn);
+      } else if (state.q) {
         const value = orPattern(state.q);
         const columns = ['title', 'bundle_contents', 'description', 'school_name', 'subject', 'subcategory'];
         query = query.or(columns.map(column => `${column}.ilike.${value}`).join(','));
@@ -111,6 +115,10 @@
       $('#empty').hidden = total > 0;
       if (!total) {
         const draft = new URLSearchParams({title:state.q || state.type || state.category, category:state.category});
+        if (searchingIsbn) {
+          draft.set('isbn', isbn);
+          draft.set('category', 'Libros');
+        }
         if (zone) draft.set('scope','zone');
         if (state.price) draft.set('max_price',state.price);
         if (state.size && state.category === 'Uniformes') draft.set('size',state.size);
