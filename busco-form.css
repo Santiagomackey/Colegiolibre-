@@ -150,6 +150,8 @@ html[data-theme] .wanted-page .request-footer .wanted-submit { border-radius:11p
 #wanted-form .budget-input span { align-self:stretch; display:grid; place-items:center; padding:0 12px; background:#f4ece1; font-weight:500; }
 #wanted-form .budget-input i { font-style:normal; margin-left:10px; }
 html[data-theme] .wanted-page #wanted-form .budget-input input { width:0; min-width:0; flex:1; border:0; padding-inline:5px; margin:0; }
+/* The whole currency field carries the focus ring. */
+#wanted-form .budget-input input:focus { outline: none; box-shadow: none; }
 #wanted-form .budget-input:focus-within { outline:2px solid #946316; }
 html[data-theme] .wanted-page #wanted-form .scope-grid label { position:relative; font-size:.95rem; gap:6px; cursor:pointer; min-height:44px; }
 #wanted-form .scope-grid label input { position:absolute; width:1px; height:1px; opacity:0; }
