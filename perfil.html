@@ -39,6 +39,7 @@
 <link rel="stylesheet" href="/marketplace-layout.css?v=3">
 <link rel="stylesheet" href="/perfil-cuenta.css?v=cuenta-directa-2">
 <link rel="stylesheet" href="/retiros.css?v=1"><link rel="stylesheet" href="/pedido-compartido.css?v=1">
+<style>#contenido[data-loading-view] > :not(#profile-view-status), #profile-view-status[hidden] { display: none !important; }</style>
 </head>
   <body class="mobile-subpage mobile-profile">
 <header class="cl-site-header" data-no-translate>
@@ -208,7 +209,8 @@
 
       </aside>
 
-      <main class="content-column" id="contenido">
+      <main class="content-column" id="contenido" data-loading-view>
+        <p id="profile-view-status" role="status">Cargando…</p>
         <section class="content-header">
   <div>
     <svg class="icon publication-heading-icon" aria-hidden="true"><use href="#icon-store"></use></svg><h1 id="profile-section-title">Mis publicaciones</h1>
@@ -496,7 +498,7 @@
 <script src="./supabase.js?v=20261110-recovery31"></script>
 <script src="./telemetry.js?v=20261109-release25"></script>
 <script src="./products.js?v=20261109-release25"></script>
-<script src="/retiros.js?v=1"></script><script src="/compras-lista.js?v=pickup-1"></script><script src="/compartir-pedidos.js?v=1"></script><script src="./perfil.js?v=request-offers-1"></script>
+<script src="/retiros.js?v=1"></script><script src="/compras-lista.js?v=pickup-1"></script><script src="/compartir-pedidos.js?v=1"></script><script src="./perfil.js?v=direct-view-1"></script>
 <script src="./native-bridge.js?v=account-connect-1"></script>
 <script src="./notifications.js?v=account-connect-1"></script>
     <script src="./mobile-ui.js?v=20261111-more42"></script>
