@@ -31,7 +31,6 @@
 
   const icons = {
     home: '<path d="m3.5 10 8.5-7 8.5 7"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-7h5v7"/>',
-    heart: '<path d="M12 20.4 4.9 13.5a4.9 4.9 0 0 1 7-7l.1 1 .9-1a4.9 4.9 0 0 1 7 7Z"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     message: '<path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2Z"/><path d="M8 9h8M8 13h5"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>'
@@ -47,7 +46,6 @@
     return document.documentElement.dataset.language === "en"
     ? {
         home: "Home",
-        favorites: "Favorites",
         publish: "Sell",
         messages: "Messages",
         more: "More",
@@ -55,7 +53,6 @@
       }
     : {
         home: "Inicio",
-        favorites: "Favoritos",
         publish: "Publicar",
         messages: "Mensajes",
         more: "Más",
@@ -65,7 +62,6 @@
 
   const activeByPage = {
     "/": "home",
-    "/favoritos": "favorites",
     "/publicar": "publish",
     "/mensajes": "messages",
     "/perfil": "more",
@@ -82,7 +78,6 @@
 
   const links = [
     { href: "/", icon: "home", key: "home" },
-    { href: "/favoritos", icon: "heart", key: "favorites", requiresAuth: true },
     { href: "/publicar", icon: "plus", key: "publish", primary: true, requiresAuth: true },
     { href: "/mensajes", icon: "message", key: "messages", requiresAuth: true },
     { href: "/mas", icon: "menu", key: "more" }
@@ -166,7 +161,7 @@
       nav.id = "app-tab-bar";
       const sheet = document.createElement("link");
       sheet.rel = "stylesheet";
-      sheet.href = "/app-tab-bar.css?v=2";
+      sheet.href = "/app-tab-bar.css?v=4-tabs";
       document.head.appendChild(sheet);
       document.body.classList.add("has-app-tabs");
       if (mobileHome && !appMode) document.body.classList.add("browser-home-tabs");
