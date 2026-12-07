@@ -7,6 +7,9 @@
   "dir": "ltr",
   "start_url": "/?source=pwa",
   "scope": "/",
+  "related_applications": [
+    { "platform": "webapp", "url": "/manifest.webmanifest?v=newcart-20261122" }
+  ],
   "display": "standalone",
   "display_override": [
     "window-controls-overlay",
