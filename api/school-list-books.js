@@ -18,9 +18,11 @@ export default async function handler(req,res) {
     const bucket = createHmac('sha256',cfg.key).update('books:'+new Date().toISOString().slice(0,13)+':'+user.id).digest('hex');
     if (!await rest(cfg,'rpc/reserve_help_ai_turn',{method:'POST',body:{p_bucket:bucket}}))
       return send(res,429,{error:'Llegaste al límite de lecturas. Probá más tarde.'});
+    const detailed = req.body.includeIsbn === true;
+    const instructions = detailed ? prompt.replace('array JSON de strings', 'array JSON de objetos con title e isbn. Copiá el ISBN exacto de la misma entrada. Si falta o es ambiguo usá null. Nunca infieras un ISBN por el título') : prompt;
     const response = await fetch('https://api.cloudflare.com/client/v4/accounts/'+account+'/ai/run/@cf/meta/llama-3.1-8b-instruct',{
       method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-      body:JSON.stringify({temperature:0,max_tokens:2000,messages:[{role:'system',content:prompt},{role:'user',content:text}]}),
+      body:JSON.stringify({temperature:0,max_tokens:2000,messages:[{role:'system',content:instructions},{role:'user',content:text}]}),
       signal:AbortSignal.timeout(24000)
     });
     if (!response.ok) throw Error('provider');
@@ -28,6 +30,18 @@ export default async function handler(req,res) {
     const list = JSON.parse(String(raw).trim().replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/gi,''));
     if (!Array.isArray(list)) throw Error('format');
     const source = normalize(text);
+    if (detailed) {
+      const sourceCodes = new Set((text.match(/(?<![0-9])(?:97[89][ -]?(?:[0-9][ -]?){9}[0-9]|(?:[0-9][ -]?){9}[0-9Xx])(?![0-9])/g) || [])
+        .map(code => code.replace(/[ -]/g,'').toUpperCase()));
+      const books = [];
+      for (const entry of list) {
+        const title = (typeof entry === 'string' ? entry : entry?.title)?.trim?.();
+        if (!title || title.length < 3 || title.length > 120 || !source.includes(normalize(title))) continue;
+        const isbn = String(entry?.isbn || '').replace(/[ -]/g,'').toUpperCase();
+        books.push({title, isbn:sourceCodes.has(isbn) ? isbn : ''});
+      }
+      return send(res,200,{books});
+    }
     const books = list.filter(title=>typeof title==='string' && title.trim().length>=3 &&
       title.length<=120 && source.includes(normalize(title))).map(title=>title.trim());
     return send(res,200,{books:[...new Set(books)]});

@@ -117,6 +117,9 @@
     const category = fields.category.value;
     for (const label of form.querySelectorAll("[data-category-field]")) {
       label.hidden = category !== (label.dataset.categoryField === "book" ? "Libros" : "Uniformes");
+      if (label.querySelector('[name=isbn]')) {
+        label.hidden = Boolean(window.schoolListImport?.selected()) || reviewed || (category && category !== "Libros");
+      }
       label.querySelector("input").disabled = label.hidden;
     }
     updateImportPreview(window.schoolListImport?.selected() ?? null);
@@ -156,8 +159,19 @@
       input.value = material;
       label.append(input);
       review.append(label);
+      if (!form.elements.category.value || form.elements.category.value === "Libros") {
+        const isbnLabel = document.createElement("label");
+        isbnLabel.textContent = "ISBN del material " + (index + 1) + " (opcional)";
+        const field = document.createElement("input");
+        field.name = "match_material_isbn";
+        field.maxLength = 32;
+        if (index === 0) field.value = form.elements.isbn.value;
+        isbnLabel.append(field);
+        review.append(isbnLabel);
+      }
     });
     reviewed = true;
+    updatePreview();
     review.hidden = false;
     submitLabel.textContent = materials.length === 1 ? "Activar pedido" : "Activar pedidos";
     review.querySelector("input").focus();
@@ -261,7 +275,7 @@
     const visible = posts.filter((post) => {
       const matchesScope = (view === 'mine' ? post.user_id === user?.id : !post.match_private) && (mode === 'all' || (mode==='country' && post.scope==='country') || (mode==='school' && post.scope==='school' && profile?.school_code && post.school_code===profile.school_code) || (mode==='zone' && post.scope==='zone' && profile?.zone_code && post.zone_code===profile.zone_code));
       const searchable = `${post.title || ""} ${post.description || ""} ${post.category || ""}`.toLowerCase();
-      return matchesScope && (!query || searchable.includes(query));
+      return matchesScope && (!query || searchable.includes(query) || (post.match_isbn && post.match_isbn === query.replace(/[\s-]/g,"").toUpperCase()));
     });
     if (resultCount) resultCount.textContent = String(visible.length);
     list.replaceChildren();
@@ -337,7 +351,9 @@
     const isbn = String(data.get("isbn") || "").replace(/[\s-]/g,"").toUpperCase();
     const edition = String(data.get("edition") || "").trim();
     const size = String(data.get("size") || "").trim();
-    if (isbn && !/^(?:[0-9]{9}[0-9X]|[0-9]{13})$/.test(isbn)) {
+    const codes = imported ? imported.map(item => item.isbn) : reviewed
+      ? data.getAll("match_material_isbn").map(value => value.replace(/[\s-]/g,"").toUpperCase()) : [isbn];
+    if (codes.some(code => code && !/^(?:[0-9]{9}[0-9X]|97[89][0-9]{10})$/.test(code))) {
       status.textContent = "Revisá el ISBN. Debe tener 10 o 13 caracteres.";
       return;
     }
@@ -366,7 +382,7 @@
     creating=true;
     let result;
     try {
-      result = await client.from("wanted_posts").insert(materials.map((material,index) => ({...record,title:material,query:material,description:imported ? [record.description,"Cantidad: "+imported[index].quantity].filter(Boolean).join(" · ") : record.description}))).select("id,title");
+      result = await client.from("wanted_posts").insert(materials.map((material,index) => ({...record,match_isbn:codes[index] || null,title:material,query:material,description:imported ? [record.description,"Cantidad: "+imported[index].quantity].filter(Boolean).join(" · ") : record.description}))).select("id,title");
     }
     catch (_) { result = {error: true}; }
     finally { button.disabled = false; creating=false; }
