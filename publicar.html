@@ -40,7 +40,7 @@
 <link rel="stylesheet" href="/marketplace-layout.css?v=3">
 <link rel="stylesheet" href="/publicar-formulario.css?v=fotos-4">
 <style>.course-book-links{grid-column:1/-1;background:#fff8e8;border-radius:14px;padding:14px}.course-book-links[hidden]{display:none!important}.course-book-links p{margin:.55em 0}.course-book-links label{display:flex;align-items:center;gap:8px}.course-book-links input[type=checkbox]{width:18px;height:18px;min-height:0}</style>
-<link rel="stylesheet" href="/book-scan.css?v=1">
+<link rel="stylesheet" href="/book-scan.css?v=2">
 <link rel="stylesheet" data-app-tab-style href="/app-tab-bar.css?v=publish-27">
 <link rel="preload" as="script" href="/mobile-ui.js?v=publish-27">
 </head>
@@ -321,7 +321,7 @@
 
             <div class="field-row">
               <div class="field-group field-group--compact">
-                <label for="ubicacion">Ubicación</label>
+                <label for="ubicacion">Zona de publicación</label>
                 <div class="select-wrap">
                   <select id="ubicacion" name="ubicacion">
   <option value="">Cargando la zona de tu colegio…</option>
@@ -332,11 +332,12 @@
   id="ubicacion-otro"
   name="ubicacion_otro"
   type="text"
-  placeholder="Escribí la localidad o zona"
+  maxlength="160" placeholder="Escribí la localidad o zona"
   hidden
 />
                   <svg class="icon"><use href="#icon-chevron"></use></svg>
                 </div>
+              <label id="school-destination" hidden><input type="checkbox" id="include-school"> Mostrar también en Mi colegio</label>
               </div>
             </div>
 
@@ -399,7 +400,7 @@
       <div class="scan-head"><h2 id="scan-heading">Escanear tapa</h2><button type="button" data-action="cancel" aria-label="Descartar foto">×</button></div>
       <p id="scan-hint" role="status"></p>
       <div class="scan-stage"><canvas aria-label="Foto del libro"></canvas><svg aria-hidden="true" viewBox="0 0 1 1" preserveAspectRatio="none"><polygon/></svg>
-        <div class="scan-handles"></div></div>
+        <div class="scan-handles"></div><canvas class="scan-lens" width="192" height="192" aria-hidden="true" hidden></canvas></div>
       <div class="scan-actions"><button type="button" data-action="original">Usar foto original</button>
         <button type="button" data-action="back" hidden>Ajustar esquinas</button><button type="button" data-action="next">Ver recorte</button></div>
     </dialog>
@@ -408,7 +409,8 @@
 <script src="./supabase.js?v=20261110-recovery31"></script>
 <script src="./telemetry.js?v=20261109-release25"></script>
 <script src="/course-book-links.js?v=1"></script>
-<script src="./publicar.js?v=scan-1"></script>
+<script src="/school-private-link.js?v=5"></script>
+<script src="./publicar.js?v=zona-lupa-2"></script>
 <script src="./native-bridge.js?v=account-connect-1"></script>
 <script src="./notifications.js?v=account-connect-1"></script>
     
