@@ -105,7 +105,7 @@
       if (currentUser) {
         bind();
         form.elements.account_email.value = currentUser.email || '';
-        form.elements.contact_email.value = currentUser.email || "";
+
       }
       return;
     }
@@ -130,6 +130,7 @@
   }
 
   function bind() {
+    form.elements.institutional_domain.addEventListener("input", event => event.target.setCustomValidity(""));
     search.addEventListener("input", function () {
       window.clearTimeout(timer);
       var request = ++searchSequence;
@@ -247,6 +248,14 @@
       return;
     }
     var data = new FormData(form);
+    const domainField = form.elements.institutional_domain;
+    const domain = domainField.value.trim().replace(/^@/, '').toLowerCase();
+    domainField.value = domain;
+    if (domain.length > 253 || !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) {
+      domainField.setCustomValidity("Ingresá solo el dominio, por ejemplo ecclestonschool.edu.ar.");
+      domainField.reportValidity();
+      return;
+    }
     var record = {
       applicant_user_id: currentUser.id,
       official_school_code: officialCode.value,
@@ -257,7 +266,7 @@
       submitted_cue: String(data.get("submitted_cue") || "").trim(),
       representative_name: String(data.get("representative_name") || "").trim(),
       representative_position: String(data.get("representative_position") || "").trim(),
-      contact_email: String(data.get("contact_email") || "").trim(),
+      institutional_domain: domain,
       primary_color: "#0B2E6B",
       secondary_color: "#67C23A",
       accent_color: "#FFC72C",
@@ -284,7 +293,7 @@
           .eq("requested_plan",selectedPlan).eq("status","pending").maybeSingle();
         if (!existing.data) throw Error("Este colegio ya tiene una inscripción en curso.");
         requestId = existing.data.id;
-        const saved = await client.rpc("complete_pending_school_application", {p_id:requestId,p_barrio:record.neighborhood,p_cue:record.submitted_cue,p_name:record.representative_name,p_position:record.representative_position,p_email:record.contact_email});
+        const saved = await client.rpc("complete_pending_school_domain", {p_id:requestId,p_barrio:record.neighborhood,p_cue:record.submitted_cue,p_name:record.representative_name,p_position:record.representative_position,p_domain:record.institutional_domain});
         if (saved.error) throw Error(saved.error.message);
       }
       if (!requestId) throw Error("No pudimos guardar los datos del colegio. Volvé a intentar.");
@@ -304,7 +313,8 @@
   "neighborhood": "Barrio",
   "representative_name": "Nombre del representante",
   "representative_position": "Cargo del representante",
-  "contact_email": "Correo institucional"
+  "contact_email": "Correo institucional",
+  "institutional_domain": "Dominio del correo institucional"
 };
   function addCorrectionEditor(item, request) {
     const field = request.correction_field;
@@ -314,6 +324,7 @@
     const editor = details.querySelector("form");
     for (const [key, title] of Object.entries(correctionFields)) {
       const label = document.createElement("label");
+      if (key !== field && (key === "contact_email" || key === "institutional_domain") && !request[key]) continue;
       label.textContent = title;
       const input = document.createElement("input");
       input.name = key;

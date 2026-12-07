@@ -108,13 +108,17 @@
   "neighborhood": "Barrio",
   "representative_name": "Nombre del representante",
   "representative_position": "Cargo del representante",
-  "contact_email": "Correo institucional"
+  "contact_email": "Correo institucional",
+  "institutional_domain": "Dominio del correo institucional"
 };
   function addCorrectionForm(item, request) {
     const details = document.createElement("details");
     details.innerHTML = '<summary>Pedir corrección</summary><form><label>Campo a corregir<select name="field"></select></label><label>Nota para el directivo<textarea name="note" required maxlength="500" rows="2"></textarea></label><button>Enviar pedido de corrección</button><p role="status"></p></form>';
     const form = details.querySelector("form");
-    for (const [key, label] of Object.entries(correctionFields)) form.elements.field.add(new Option(label,key));
+    for (const [key, label] of Object.entries(correctionFields)) {
+      if ((key === "contact_email" || key === "institutional_domain") && !request[key]) continue;
+      form.elements.field.add(new Option(label,key));
+    }
     form.onsubmit = async event => {
       event.preventDefault();
       const button = form.querySelector("button");
@@ -147,7 +151,7 @@
         '<button type="button" data-action="reject">Rechazar</button></div>';
       item.querySelector("strong").textContent = request.official_school_name;
       item.querySelector("small").textContent =
-        [request.representative_name,request.representative_position,request.contact_email,request.neighborhood && "Barrio " + request.neighborhood,request.submitted_cue && "CUE " + request.submitted_cue].filter(Boolean).join(" · ");
+        [request.representative_name,request.representative_position,request.institutional_domain && "@"+request.institutional_domain,request.contact_email,request.neighborhood && "Barrio " + request.neighborhood,request.submitted_cue && "CUE " + request.submitted_cue].filter(Boolean).join(" · ");
       item.querySelector("em").textContent =
         "Nombre corto: " + request.short_name +
         " · Plan: " + (request.requested_plan || "Comunidad") +
@@ -195,7 +199,7 @@
 
   async function renderApproved() {
     const container=document.getElementById('approved-unpaid');
-    const {data,error}=await client.from('institution_requests').select('official_school_name,representative_name,contact_email')
+    const {data,error}=await client.from('institution_requests').select('official_school_name,representative_name,contact_email,institutional_domain')
       .eq('status','approved').is('activated_at',null).order('reviewed_at',{ascending:false});
     container.dataset.loaded=error?'error':'ok';
     container.replaceChildren();
@@ -203,7 +207,7 @@
     for (const row of data || []) {
       const line=document.createElement('p');
       line.dataset.record='';
-      line.textContent=[row.official_school_name,row.representative_name,row.contact_email].filter(Boolean).join(' · ');
+      line.textContent=[row.official_school_name,row.representative_name,row.institutional_domain && "@"+row.institutional_domain,row.contact_email].filter(Boolean).join(' · ');
       container.append(line);
     }
   }
@@ -223,7 +227,7 @@
       const email=document.createElement('small');
       email.textContent='Cuenta registrada: '+row.account_email;
       const contact=document.createElement('em');
-      contact.textContent=[row.representative,'Contacto institucional: '+row.contact_email].filter(Boolean).join(' · ');
+      contact.textContent=[row.representative,row.contact_email && 'Contacto institucional: '+row.contact_email].filter(Boolean).join(' · ');
       details.append(title,email,contact);
       const grant=document.createElement('button');
       grant.textContent=row.email_confirmed?'Asignar admin del colegio':'Correo pendiente de confirmación';
