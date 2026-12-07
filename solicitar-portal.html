@@ -100,7 +100,8 @@
             <label>Nombre y apellido del representante *<input name="representative_name" required minlength="2" maxlength="120" autocomplete="name"></label>
             <label>Cargo en el colegio *<input name="representative_position" required minlength="2" maxlength="100" placeholder="Ej. Directora"></label>
             <label>Correo de tu cuenta registrada<input name="account_email" type="email" readonly></label>
-            <label>Correo institucional *<input name="contact_email" type="email" required placeholder="autoridad@colegio.edu.ar"></label>
+            <label>Dominio del correo institucional *<input name="institutional_domain" type="text" required maxlength="254" autocapitalize="none" spellcheck="false" placeholder="Ej. ecclestonschool.edu.ar" aria-describedby="domain-help"></label>
+            <small id="domain-help">Escribí solo lo que va después del @ en los correos del colegio.</small>
           </fieldset>
 
           <details class="portal-options" id="portal-options" hidden>
@@ -155,7 +156,7 @@
 
   <script src="./vendor/supabase.js?v=20261109-release25"></script>
   <script src="./supabase.js?v=20261110-recovery31"></script>
-  <script src="./instituciones.js?v=paid-roles-2"></script>
+  <script src="./instituciones.js?v=dominio-1"></script>
   <script src="/global-search.js?v=20261109-release25"></script>
 <script src="/notifications.js?v=20261110-shell32"></script>
 <script src="/site-header.js?v=app-footer-1"></script>
