@@ -58,26 +58,21 @@
     const file = input.files[0];
     if (!file || reading) return;
     if (file.size > 15*1024*1024) { message.textContent='Elegí un archivo de hasta 15 MB.';input.value='';return; }
+    reset();
     reading=true;input.disabled=true;submit.disabled=true;
     message.textContent='Leyendo tu lista…';
     try {
-      const text = await window.readSchoolList(file, text => { message.textContent=text; });
-      const items = text.split(/\r?\n/).map(line=>line.trim().replace(/^(?:[•●▪*✓–—-]|\d{1,2}[.)])\s*/,''))
-        .filter(line=>line.length>=3 && !/^(?:lista de (?:útiles|materiales)|materiales necesarios|página \d+)\s*:?$/i.test(line));
-      if (!items.length) throw Error('No encontramos texto. Probá con otra foto o ingresá los materiales a mano.');
+      const books = await window.readSchoolList(file, text => { message.textContent=text; }, true);
       rows.replaceChildren();
-      for (const line of items) {
-        const match = line.match(/^(\d{1,3})\s*(?:[x×]\s*|\s+)(\D.+)$/i);
-        addRow(match ? match[2] : line, match ? Number(match[1]) : 1);
-      }
+      for (const book of new Set(books)) addRow(book,1);
       active=true;panel.hidden=false;
       title.dispatchEvent(new Event('input',{bubbles:true}));
       title.disabled=true;title.closest('label').hidden=true;
       form.dispatchEvent(new Event('change',{bubbles:true}));
       submit.querySelector('span').textContent='Avisarme por los materiales elegidos';
-      message.textContent='Revisá los nombres, las ediciones y las cantidades. Desmarcá lo que ya tenés.';
+      message.textContent=books.length ? 'Libros detectados: '+rows.children.length+'. Revisá los títulos y desmarcá los que ya tenés.' : 'No encontramos libros en esta lista. Podés agregar un título a mano.';
     } catch(error) {
-      message.textContent=error.message?.startsWith('Elegí') || error.message?.startsWith('No ') ? error.message : 'No pudimos leer el archivo. Probá con un PDF, JPG o PNG, o escribí tu pedido.';
+      message.textContent=/^(Elegí|No |Iniciá|Llegaste)/.test(error.message || '') ? error.message : 'No pudimos leer el archivo. Probá de nuevo o escribí tu pedido.';
     } finally { reading=false;input.disabled=false;submit.disabled=false;input.value=''; }
   });
 })();
