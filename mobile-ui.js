@@ -144,7 +144,7 @@
       if (!document.querySelector("link[data-app-tab-style]")) {
         const sheet = document.createElement("link");
         sheet.rel = "stylesheet";
-        sheet.href = "/app-tab-bar.css?v=fluid-tabs-2";
+        sheet.href = "/app-tab-bar.css?v=publish-27";
         document.head.appendChild(sheet);
       }
       document.body.classList.add("has-app-tabs");
