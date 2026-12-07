@@ -944,14 +944,45 @@ function renderDescription(description) {
   });
 }
 
+function configurePhotoZoom(media, image) {
+  const reset = () => media.classList.remove("is-zoomed");
+  function track(event) {
+    if (event.pointerType !== "mouse" || !image.complete || !image.naturalWidth ||
+        image.getAttribute("src") === FALLBACK_PRODUCT_IMAGE) {
+      reset();
+      return;
+    }
+    // Use the stationary frame: the image itself is transformed during zoom.
+    const rect = media.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const fit = Math.min(rect.width / image.naturalWidth, rect.height / image.naturalHeight);
+    const padX = (rect.width - image.naturalWidth * fit) / 2;
+    const padY = (rect.height - image.naturalHeight * fit) / 2;
+    if (x < padX || x > rect.width - padX || y < padY || y > rect.height - padY) {
+      reset();
+      return;
+    }
+    image.style.transformOrigin = x + "px " + y + "px";
+    media.classList.add("is-zoomed");
+  }
+  media.onpointerenter = media.onpointermove = track;
+  media.onpointerleave = media.onpointercancel = reset;
+  return reset;
+}
+
 function renderGallery(product) {
   const images = getProductImages(product);
   const imageUrl = images[0];
   elements.galleryThumbs.innerHTML = "";
 
+  const resetZoom = configurePhotoZoom(elements.mainImage.parentElement, elements.mainImage);
+  resetZoom();
   elements.mainImage.src = imageUrl;
   elements.mainImage.alt = product.title;
   elements.mainImage.onerror = () => {
+    resetZoom();
+    if (elements.mainImage.getAttribute("src") === FALLBACK_PRODUCT_IMAGE) return;
     elements.mainImage.src = FALLBACK_PRODUCT_IMAGE;
   };
 
@@ -977,6 +1008,7 @@ function renderGallery(product) {
 
     thumb.appendChild(image);
     thumb.addEventListener("click", () => {
+      resetZoom();
       elements.mainImage.src = url;
       elements.mainImage.alt = image.alt;
       elements.galleryThumbs.querySelectorAll(".gallery-thumb").forEach((item) => {
