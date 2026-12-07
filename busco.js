@@ -82,6 +82,36 @@
     }
   }
 
+  function updateImportPreview(items) {
+    const panel = document.getElementById("import-preview");
+    const more = document.getElementById("import-preview-more");
+    panel.hidden = items === null;
+    if (panel.hidden) {
+      more.open = false;
+      return;
+    }
+    const materials = items.filter(item => item.title);
+    const count = materials.length;
+    document.getElementById("import-preview-count").textContent = count
+      ? count + (count === 1 ? " material elegido" : " materiales elegidos")
+      : "Elegí los materiales que querés pedir";
+    const rows = materials.map(item => {
+      const row = document.createElement("li");
+      row.textContent = item.title;
+      if (item.quantity > 1) {
+        const quantity = document.createElement("small");
+        quantity.textContent = " × " + item.quantity;
+        row.append(quantity);
+      }
+      return row;
+    });
+    document.getElementById("import-preview-first").replaceChildren(...rows.slice(0, 4));
+    document.getElementById("import-preview-rest").replaceChildren(...rows.slice(4));
+    more.hidden = count <= 4;
+    if (more.hidden) more.open = false;
+    document.getElementById("import-preview-show").textContent = "Ver " + (count - 4) + " más";
+  }
+
   function updatePreview() {
     const fields = form.elements;
     const category = fields.category.value;
@@ -89,9 +119,10 @@
       label.hidden = category !== (label.dataset.categoryField === "book" ? "Libros" : "Uniformes");
       label.querySelector("input").disabled = label.hidden;
     }
+    updateImportPreview(window.schoolListImport?.selected() ?? null);
     const format = value => "$ " + Number(value).toLocaleString("es-AR");
     const min = fields.min_price.value, max = fields.max_price.value;
-    document.getElementById("request-name").textContent = window.schoolListImport?.selected()?.map(item=>item.title).join(", ") || fields.title.value.trim() || "Tu pedido";
+    document.getElementById("request-name").textContent = fields.title.value.trim() || "Tu pedido";
     document.getElementById("request-category").textContent = [category, category === "Uniformes" && fields.size.value ? "Talle " + fields.size.value : ""].filter(Boolean).join(" · ");
     document.getElementById("request-art").textContent = ({ Libros:"📚", Uniformes:"👕", Mochilas:"🎒", Cuadernos:"📒", Útiles:"✏️", Apuntes:"📄", Tecnología:"💻" })[category] || "◇";
     document.getElementById("request-budget").textContent = min && max ? format(min) + " – " + format(max) : min ? "Desde " + format(min) : max ? "Hasta " + format(max) : "Sin límite de precio";
