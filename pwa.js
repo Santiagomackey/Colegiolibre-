@@ -13,9 +13,8 @@
   const isAndroid = /android/i.test(window.navigator.userAgent);
   const isNativeApp =
     window.Capacitor?.isNativePlatform?.() === true ||
-    window.location.protocol === "capacitor:" ||
-    Boolean(document.documentElement.dataset.nativeApp);
-  const isHome = ["/", "/index.html"].includes(window.location.pathname);
+    window.location.protocol === "capacitor:";
+  const isHome = ["/", "/index", "/index.html", "/inicio-materiales.html"].includes(window.location.pathname);
   let installPrompt = null;
   let refreshing = false;
   let installedHere = false;
@@ -81,7 +80,7 @@
     const title=document.createElement("h2");title.textContent=en?"Install ColeGo":"Instalar ColeGo";
     const text=document.createElement("p");text.textContent=!isAndroid
       ? (en ? "Open ColeGo in Chrome or Edge and choose Install ColeGo from the browser menu or address bar." : "Abrí ColeGo en Chrome o Edge y elegí instalar ColeGo desde el menú del navegador o la barra de direcciones.")
-      : en?"Open your browser menu and choose Install app or Add to Home screen.":"Abrí el menú de tu navegador y elegí Instalar app o Agregar a pantalla de inicio.";
+      : en?"Open your browser menu and choose Install app or Add to Home screen.":"Tocá los tres puntos y elegí «Instalar app» o «Agregar a la pantalla principal». Si abriste ColeGo desde otra app, elegí primero «Abrir en Chrome».";
     const close=document.createElement("button");close.type="button";close.textContent=en?"Got it":"Entendido";close.onclick=()=>dialog.close();
     dialog.append(title,text,close);dialog.style.cssText="max-width:min(420px,90vw);border:1px solid #dce4f0;border-radius:18px;padding:24px;line-height:1.6";document.body.append(dialog);dialog.addEventListener("close",()=>dialog.remove(),{once:true});dialog.showModal();
   }
