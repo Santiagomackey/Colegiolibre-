@@ -23,7 +23,11 @@ html[data-theme] .wanted-page :is(.wanted-create,.wanted-feed) {
   color: #3b2722;
   box-shadow: none;
 }
-html[data-theme] .wanted-page .wanted-feed { background: #eef7f9; border-color: #d4e7ed; }
+html[data-theme] .wanted-page .wanted-feed {
+  --w-accent: #f2ece4;
+  background: #fff;
+}
+#wanted-form .supply-import { background: #f7f2eb; border-color: #e5d9cd; }
 .wanted-section-head h2 { margin: 0; font-size: 1.45rem; letter-spacing: -.025em; }
 .wanted-create label small, .wanted-budget legend small, .wanted-extra summary small { color: #65534a; font-size: .8rem; font-weight: 500; }
 .wanted-create .wanted-budget { padding: 0; border: 0; }
@@ -37,11 +41,11 @@ html[data-theme] .wanted-page .wanted-create :is(select,textarea,input:not([type
   min-height: 44px;
   box-shadow: none;
 }
-html[data-theme] .wanted-page .wanted-create textarea[name="title"] { background: #e5f2f5; border-color: #cde5ec; }
-.wanted-create :is(input,textarea,select,summary,button):focus-visible { outline: 2px solid #6aacc2; outline-offset: 2px; }
+html[data-theme] .wanted-page .wanted-create textarea[name="title"] { background: #fff4d6; border-color: #e6d8c2; }
+.wanted-create :is(input,textarea,select,summary,button):focus-visible { outline: 2px solid #946316; outline-offset: 2px; }
 html[data-theme] .wanted-page .scope-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
 html[data-theme] .wanted-page .scope-grid label { background: white; border-radius: 16px; }
-html[data-theme] .wanted-page .scope-grid label:has(input:checked) { background: #e5f2f5; border-color: #6aacc2; }
+html[data-theme] .wanted-page .scope-grid label:has(input:checked) { background: #fff4d6; border-color: #946316; }
 .wanted-create .wanted-extra { border: 1px solid #e9ded5; border-radius: 16px; padding: 12px; background: #fff; }
 .wanted-extra summary { cursor: pointer; }
 .wanted-extra-fields { display: grid; gap: 12px; margin-top: 12px; }
@@ -56,7 +60,7 @@ html[data-theme] .wanted-page .wanted-submit {
   color: #3b2722 !important;
   box-shadow: none;
 }
-html[data-theme] .wanted-page .wanted-view-tabs { background: #e1eff3; border-radius: 999px; }
+html[data-theme] .wanted-page .wanted-view-tabs { background: #f2ede6; border-radius: 999px; }
 html[data-theme] .wanted-page .wanted-view-tabs button { border-radius: 999px; min-height: 42px; }
 
 html[data-theme] .wanted-page .wanted-create { gap: 20px; padding: clamp(18px, 4vw, 36px); }
@@ -103,9 +107,9 @@ html[data-theme] .wanted-page #match-review {
   display: grid;
   gap: 10px;
   padding: 16px;
-  border: 1px solid #cde5ec;
+  border: 1px solid #e6d8c2;
   border-radius: 18px;
-  background: #e5f2f5;
+  background: #fff4d6;
 }
 #match-review h3 { margin: 0; font-size: 1rem; }
 .wanted-success-actions { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 8px; }
@@ -146,10 +150,10 @@ html[data-theme] .wanted-page .request-footer .wanted-submit { border-radius:11p
 #wanted-form .budget-input span { align-self:stretch; display:grid; place-items:center; padding:0 12px; background:#f4ece1; font-weight:500; }
 #wanted-form .budget-input i { font-style:normal; margin-left:10px; }
 html[data-theme] .wanted-page #wanted-form .budget-input input { width:0; min-width:0; flex:1; border:0; padding-inline:5px; margin:0; }
-#wanted-form .budget-input:focus-within { outline:2px solid #6aacc2; }
+#wanted-form .budget-input:focus-within { outline:2px solid #946316; }
 html[data-theme] .wanted-page #wanted-form .scope-grid label { position:relative; font-size:.95rem; gap:6px; cursor:pointer; min-height:44px; }
 #wanted-form .scope-grid label input { position:absolute; width:1px; height:1px; opacity:0; }
-#wanted-form .scope-grid label:focus-within { outline:2px solid #32718a; z-index:1; }
+#wanted-form .scope-grid label:focus-within { outline:2px solid #835812; z-index:1; }
 #wanted-form .scope-grid label:has(:checked)::after { content:"✓"; }
 .request-more-settings summary { font-size:.84rem; cursor:pointer; color:#65534a; }
 #wanted-form .request-preview { padding:clamp(16px,2vw,24px); border-color:#ddcfc3; }
