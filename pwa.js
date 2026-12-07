@@ -11,15 +11,11 @@
     /iphone|ipad|ipod/i.test(window.navigator.userAgent) ||
     (window.navigator.platform === "MacIntel" && window.navigator.maxTouchPoints > 1);
   const isAndroid = /android/i.test(window.navigator.userAgent);
-  const isMobileDevice =
-    window.navigator.userAgentData?.mobile === true ||
-    isIOS ||
-    isAndroid;
   const isNativeApp =
     window.Capacitor?.isNativePlatform?.() === true ||
     window.location.protocol === "capacitor:" ||
     Boolean(document.documentElement.dataset.nativeApp);
-  const isHome = ["", "/", "/"].includes(window.location.pathname);
+  const isHome = ["/", "/index.html"].includes(window.location.pathname);
   let installPrompt = null;
   let refreshing = false;
   let installedHere = false;
@@ -83,7 +79,9 @@
     const dialog=document.createElement("dialog");
     const en=language()==="en";
     const title=document.createElement("h2");title.textContent=en?"Install ColeGo":"Instalar ColeGo";
-    const text=document.createElement("p");text.textContent=en?"Open your browser menu and choose Install app or Add to Home screen.":"Abrí el menú de tu navegador y elegí Instalar app o Agregar a pantalla de inicio.";
+    const text=document.createElement("p");text.textContent=!isAndroid
+      ? (en ? "Open ColeGo in Chrome or Edge and choose Install ColeGo from the browser menu or address bar." : "Abrí ColeGo en Chrome o Edge y elegí instalar ColeGo desde el menú del navegador o la barra de direcciones.")
+      : en?"Open your browser menu and choose Install app or Add to Home screen.":"Abrí el menú de tu navegador y elegí Instalar app o Agregar a pantalla de inicio.";
     const close=document.createElement("button");close.type="button";close.textContent=en?"Got it":"Entendido";close.onclick=()=>dialog.close();
     dialog.append(title,text,close);dialog.style.cssText="max-width:min(420px,90vw);border:1px solid #dce4f0;border-radius:18px;padding:24px;line-height:1.6";document.body.append(dialog);dialog.addEventListener("close",()=>dialog.remove(),{once:true});dialog.showModal();
   }
@@ -97,14 +95,6 @@
       sessionStorage.removeItem(DISMISS_KEY);
     } catch (_error) {}
     document.getElementById("pwa-install-card")?.remove();
-  }
-
-  function wasInstalledFromThisBrowser() {
-    try {
-      return localStorage.getItem(INSTALLED_KEY) === "true";
-    } catch (_error) {
-      return false;
-    }
   }
 
   async function detectInstalledApp() {
@@ -125,7 +115,7 @@
       }
     }
 
-    return installedHere || wasInstalledFromThisBrowser();
+    return installedHere;
   }
 
   function apkPromptWasDismissedRecently() {
@@ -139,7 +129,6 @@
 
   function createInstallCard() {
     if (
-      !isMobileDevice ||
       !isHome ||
       isStandalone ||
       isNativeApp ||
@@ -156,7 +145,7 @@
     card.hidden = true;
     card.setAttribute("aria-live", "polite");
     card.innerHTML = `
-      <img class="pwa-install-card__icon" src="/images/colego-cart-192.png" alt="" />
+      <img class="pwa-install-card__icon" src="/images/icon-192.png" alt="" />
       <div class="pwa-install-card__copy">
         <strong>${text.installTitle}</strong>
         <p>${isAndroid ? text.apkText : (isIOS ? text.iosText : text.installText)}</p>
@@ -172,47 +161,26 @@
       if (isAndroid) {
         try { localStorage.setItem(APK_DISMISS_KEY, String(Date.now())); } catch (_error) {}
       } else {
-        sessionStorage.setItem(DISMISS_KEY, "true");
+        try { sessionStorage.setItem(DISMISS_KEY, "true"); } catch {}
       }
       card.hidden = true;
     });
 
     card.querySelector("#pwa-install-button").addEventListener("click", async () => {
-      if (isAndroid) {
-        // Prefer the browser's native PWA install flow. This installs ColeGo
-        // directly and places it on the home screen without downloading an APK first.
-        if (installPrompt) {
-          installPrompt.prompt();
-          const choice = await installPrompt.userChoice;
-          installPrompt = null;
-          if (choice?.outcome === "accepted") {
-            rememberInstalled();
-          } else {
-            card.hidden = true;
-          }
-          return;
-        }
-
-        showManualInstallGuide();
-        card.hidden = true;
+      if (!installPrompt) {
+        if (isIOS) showIOSInstallGuide();
+        else showManualInstallGuide();
         return;
       }
-      if (isIOS) {
-        showIOSInstallGuide();
-        return;
-      }
-      if (!installPrompt) return;
-
-      installPrompt.prompt();
-      const choice = await installPrompt.userChoice;
+      const promptEvent = installPrompt;
       installPrompt = null;
-
-      if (choice?.outcome === "accepted") {
-        rememberInstalled();
-        return;
+      try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice?.outcome === "accepted") rememberInstalled();
+      } catch {
+        showManualInstallGuide();
       }
-
-      card.hidden = true;
     });
 
     return card;
@@ -261,18 +229,18 @@
   async function showInstallCard() {
     // Never show the install card when ColeGo is already running as an
     // installed PWA/native app. This check must also run on Android.
-    if (await detectInstalledApp() || installedHere || wasInstalledFromThisBrowser()) {
+    if (!isHome) return;
+    if (await detectInstalledApp() || installedHere) {
       document.getElementById("pwa-install-card")?.remove();
       return;
     }
-    if (isAndroid && !installPrompt) return;
-    if (!isAndroid && sessionStorage.getItem(DISMISS_KEY) === "true") return;
+    try {
+      if (sessionStorage.getItem(DISMISS_KEY) === "true") return;
+    } catch { /* Storage can be disabled. */ }
 
     const card = createInstallCard();
     if (!card) return;
-    const installButton = card.querySelector("#pwa-install-button");
-    installButton.hidden = !isAndroid && !isIOS && !installPrompt;
-    card.hidden = !(installPrompt || isIOS);
+    card.hidden = false;
   }
 
   function showUpdate(registration) {
