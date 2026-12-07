@@ -6,6 +6,38 @@
   const feedback = document.getElementById("materials-feedback");
   const money = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
   let lastSelection = 0;
+  const more = document.getElementById("materials-show-more");
+  const entries = [];
+  const pageSize = 4;
+  let visibleCount = pageSize;
+  let selectedButton;
+
+  function refreshList() {
+    const pending = entries.filter(entry => !entry.item.match_paused);
+    const visible = pending.slice(0, visibleCount);
+    const visibleRows = new Set(visible.map(entry => entry.row));
+    for (const entry of entries) entry.row.hidden = !visibleRows.has(entry.row);
+    more.hidden = pending.length <= pageSize;
+    const remaining = pending.length - visible.length;
+    more.textContent = remaining ? "Ver más (" + remaining + ")" : "Ver menos";
+    if (!pending.length) {
+      ++lastSelection;
+      selectedButton = null;
+      results.textContent = "Cuando agregues otro material, vas a ver sus coincidencias acá.";
+      empty.hidden = false;
+    } else {
+      empty.hidden = true;
+      if (!visible.some(entry => entry.button === selectedButton)) {
+        void showMatches(visible[0].item, visible[0].button);
+      }
+    }
+  }
+  const empty = element("p", "No tenés materiales pendientes.");
+  more.addEventListener("click", () => {
+    const count = entries.filter(entry => !entry.item.match_paused).length;
+    visibleCount = visibleCount < count ? visibleCount + pageSize : pageSize;
+    refreshList();
+  });
 
   function element(tag, value, className) {
     const node = document.createElement(tag);
@@ -22,10 +54,10 @@
   }
 
   async function showMatches(item, button) {
+    selectedButton = button;
     const selection = ++lastSelection;
     list.querySelectorAll("button").forEach(control => control.setAttribute("aria-pressed", String(control === button)));
-    results.textContent = item.match_paused ? "Material marcado como conseguido. Destildalo para reanudar la búsqueda." : "Buscando coincidencias para " + item.title + "…";
-    if (item.match_paused) return;
+    results.textContent = "Buscando coincidencias para " + item.title + "…";
     try {
       const { data, error } = await client.rpc("colego_match_results", { p_wanted: item.id });
       if (selection !== lastSelection) return;
@@ -63,31 +95,27 @@
     const button = element("button");
     button.type = "button";
     button.setAttribute("aria-pressed", "false");
-    function updateLabel() {
-      button.replaceChildren(element("strong", item.title), element("small",
-        (item.match_paused ? "Conseguido · " : "") + budgetText(item)));
-    }
-    updateLabel();
+    button.append(element("strong", item.title), element("small", budgetText(item)));
     button.addEventListener("click", () => void showMatches(item, button));
     checkbox.addEventListener("change", async () => {
+      item.match_paused = true;
       checkbox.disabled = true;
       feedback.textContent = "";
+      refreshList();
       try {
-        const { data, error } = await client.from("wanted_posts").update({ match_paused: checkbox.checked })
+        const {data,error} = await client.from("wanted_posts").update({match_paused:true})
           .eq("id", item.id).eq("user_id", userId).eq("status", "active").select("match_paused").single();
-        if (error) throw error;
-        item.match_paused = data.match_paused;
-        updateLabel();
-        void showMatches(item, button);
-        feedback.textContent = item.match_paused ? "Marcaste el material como conseguido." : "Búsqueda reanudada.";
-      } catch (_) {
-        checkbox.checked = item.match_paused;
-        feedback.textContent = "No pudimos actualizar el pedido. Volvé a intentar.";
+        if (error || !data?.match_paused) throw Error();
+        feedback.textContent = "Conseguido: " + item.title + ".";
+      } catch {
+        checkbox.checked = item.match_paused = false;
+        refreshList();
+        feedback.textContent = "No pudimos guardar el cambio de " + item.title + ". Volvé a intentar.";
       } finally { checkbox.disabled = false; }
     });
     row.append(checkbox, button);
     list.append(row);
-    return button;
+    entries.push({item, row, button});
   }
 
   async function loadRequests(user) {
@@ -97,18 +125,19 @@
       list.replaceChildren(login);
       return;
     }
-    const { data, error } = await client.from("wanted_posts").select("id,title,min_price,max_price,match_paused")
-      .eq("user_id", user.id).eq("status", "active").order("created_at", { ascending: false }).limit(12);
-    if (error) throw error;
-    list.replaceChildren();
-    if (!data.length) {
-      list.textContent = "Todavía no agregaste materiales.";
-      return;
+    const items = [];
+    const batchSize = 500;
+    for (let offset = 0; ; offset += batchSize) {
+      const {data,error} = await client.from("wanted_posts").select("id,title,min_price,max_price,match_paused")
+        .eq("user_id",user.id).eq("status","active").or("match_paused.is.null,match_paused.eq.false")
+        .order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+batchSize-1);
+      if (error) throw error;
+      items.push(...data);
+      if (data.length < batchSize) break;
     }
-    const buttons = data.map(item => addRequest(item, user.id));
-    const active = data.findIndex(item => !item.match_paused);
-    if (active >= 0) void showMatches(data[active], buttons[active]);
-    else results.textContent = "Ya marcaste como conseguidos todos los materiales de esta lista.";
+    list.replaceChildren(empty);
+    for (const item of items) addRequest(item,user.id);
+    refreshList();
   }
 
   async function loadSchool() {
