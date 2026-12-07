@@ -161,3 +161,14 @@ html[data-theme] .wanted-page #wanted-form .scope-grid label { position:relative
 #wanted-form #request-budget { font-size:1.05rem; }
 #wanted-form #request-art { width:clamp(52px,6vw,84px); height:clamp(68px,8vw,104px); background:#f0e9df; color:#856b55; }
 #wanted-form .request-footer { gap:22px; }
+
+#import-preview ul { margin: 6px 0; padding-left: 1.3em; }
+#import-preview li { padding: 6px 0 6px 2px; overflow-wrap: anywhere; line-height: 1.4; }
+#import-preview li::marker { color: #a58b72; }
+#import-preview li small { color: #65534a; white-space: nowrap; }
+#import-preview summary { padding-block: 10px; color: #713d29; font-weight: 650; cursor: pointer; }
+#import-preview-more:not([open]) .preview-collapse,
+#import-preview-more[open] #import-preview-show,
+#import-preview:not([hidden]) + .request-preview-item :is(#request-art, #request-name),
+.request-preview #request-category:empty { display: none !important; }
+#import-preview:not([hidden]) + .request-preview-item { margin-top: 12px; }
