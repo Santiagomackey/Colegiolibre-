@@ -107,54 +107,31 @@
   function animateTabSelection(nav) {
     const active = nav.querySelector('[aria-current="page"]');
     if (!active) return;
+    const items = Array.from(nav.querySelectorAll("a[data-mobile-nav-key]"));
+    const index = items.indexOf(active);
     const marker = document.createElement("i");
+    marker.className = "tab-selection";
     marker.setAttribute("aria-hidden", "true");
-    marker.style.cssText = "position:absolute;inset:0;border-radius:inherit;background:#e2f1f4;pointer-events:none;z-index:-1";
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (typeof marker.animate !== "function") return;
-    let selected = active;
-    let animation;
-
-    function reset() {
-      animation?.cancel();
-      marker.remove();
-      active.style.removeProperty("background");
-      selected = active;
+    function move(position) {
+      marker.style.transform = "translateX(" + position * 100 + "%)";
     }
+    move(index);
+    nav.prepend(marker);
+    nav.classList.add("has-tab-selection");
 
     function select(event) {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey ||
-          event.shiftKey || event.defaultPrevented || event.isPrimary === false || reduced.matches) return;
+          event.shiftKey || event.defaultPrevented || event.isPrimary === false) return;
       const target = event.target.closest("a[data-mobile-nav-key]");
-      if (!target || selected === target) return;
-      const start = active.getBoundingClientRect();
-      const end = target.getBoundingClientRect();
-      if (!start.width || !end.width) return;
-      const bounds = nav.getBoundingClientRect();
-      const previousX = marker.isConnected ? marker.getBoundingClientRect().left - start.left : 0;
-      animation?.cancel();
-      marker.style.inset = "auto";
-      marker.style.left = (start.left - bounds.left - nav.clientLeft) + "px";
-      marker.style.top = (start.top - bounds.top - nav.clientTop) + "px";
-      marker.style.width = start.width + "px";
-      marker.style.height = start.height + "px";
-      marker.style.borderRadius = getComputedStyle(active).borderRadius;
-      if (!marker.isConnected) nav.prepend(marker);
-      active.style.setProperty("background", "transparent", "important");
-      const offset = end.left - start.left + (end.width - start.width) / 2;
-      animation = marker.animate([
-        {transform:"translateX("+previousX+"px)"},
-        {transform:"translateX("+offset+"px)"}
-      ], {duration:125, easing:"cubic-bezier(.2,.8,.25,1)", fill:"both"});
-      selected = target;
+      if (target) move(items.indexOf(target));
     }
     nav.addEventListener("pointerdown", select, {passive:true});
     nav.addEventListener("click", select);
-    nav.addEventListener("pointercancel", reset);
+    nav.addEventListener("pointercancel", () => move(index));
     window.addEventListener("pointerup", event => {
-      if (selected !== active && !selected.contains(document.elementFromPoint(event.clientX,event.clientY))) reset();
+      if (!nav.contains(document.elementFromPoint(event.clientX,event.clientY))) move(index);
     }, {passive:true});
-    window.addEventListener("pageshow", event => { if (event.persisted) reset(); });
+    window.addEventListener("pageshow", event => { if (event.persisted) move(index); });
   }
 
   function createNavigation() {
@@ -162,16 +139,16 @@
 
     const labels = getNavigationLabels();
     const nav = document.createElement("nav");
-    if (appMode || mobileHome) {
+    if (appMode || mobileHome || document.querySelector("link[data-app-tab-style]")) {
       nav.id = "app-tab-bar";
       if (!document.querySelector("link[data-app-tab-style]")) {
         const sheet = document.createElement("link");
         sheet.rel = "stylesheet";
-        sheet.href = "/app-tab-bar.css?v=stable-tabs-1";
+        sheet.href = "/app-tab-bar.css?v=fluid-tabs-2";
         document.head.appendChild(sheet);
       }
       document.body.classList.add("has-app-tabs");
-      if (mobileHome && !appMode) document.body.classList.add("browser-home-tabs");
+      if (!appMode) document.body.classList.add("browser-home-tabs");
     }
     nav.className = "cl-mobile-nav";
     nav.setAttribute("data-no-translate", "");
@@ -201,7 +178,7 @@
 
     document.body.appendChild(nav);
     document.body.dataset.mobileNav = "true";
-    animateTabSelection(nav);
+    if (nav.id === "app-tab-bar") animateTabSelection(nav);
   }
 
   if (!document.body) {

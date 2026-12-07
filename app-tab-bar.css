@@ -46,3 +46,30 @@
     body.browser-home-tabs #app-tab-bar {display:none}
     body.browser-home-tabs[data-mobile-nav=true] {padding-bottom:0 !important}
   }
+
+@media (max-width:980px) {
+  #app-tab-bar.has-tab-selection { isolation:isolate; }
+  #app-tab-bar.has-tab-selection .tab-selection {
+    position:absolute; left:7px; top:calc(50% - 25px); height:50px;
+    width:calc((100% - 14px) / 5); border-radius:22px; z-index:-1;
+    background:#e2f1f4; pointer-events:none;
+    transition:transform 170ms cubic-bezier(.22,.8,.25,1);
+  }
+  #app-tab-bar.has-tab-selection .cl-mobile-nav__item[aria-current=page] {
+    background:transparent !important; box-shadow:none !important;
+  }
+}
+@media (max-width:980px) and (prefers-reduced-motion:no-preference) {
+  @view-transition { navigation:auto; }
+  html:has(#app-tab-bar) { view-transition-name:none; }
+  #app-tab-bar { view-transition-name:colego-tabs; }
+  #app-tab-bar .tab-selection { view-transition-name:colego-selection; }
+  ::view-transition { pointer-events:none; }
+  ::view-transition-group(colego-tabs) { animation-duration:0s; }
+  ::view-transition-group(colego-selection) { mix-blend-mode:multiply; animation-duration:150ms; animation-timing-function:ease-out; }
+  ::view-transition-old(colego-tabs), ::view-transition-old(colego-selection) { display:none; }
+  ::view-transition-new(colego-tabs), ::view-transition-new(colego-selection) { animation:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #app-tab-bar .tab-selection { transition:none !important; }
+}
