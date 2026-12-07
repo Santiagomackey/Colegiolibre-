@@ -1,4 +1,4 @@
-const CACHE_VERSION = "colegiolibre-pwa-v106";
+const CACHE_VERSION = "colegiolibre-pwa-v107";
 const APP_SHELL = [
   "/",
   "/404.html",
@@ -96,6 +96,34 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+
+  // These five unparameterized routes are public, static HTML shells. Their
+  // scripts still request account, message and catalog data at runtime.
+  const tabShell = request.mode === "navigate" && !url.search &&
+    ["/", "/explorar", "/publicar", "/mensajes", "/mas"].includes(url.pathname);
+  const versionedAsset = ["style", "script"].includes(request.destination) &&
+    /^\/[\w.-]+\.(?:css|js)$/.test(url.pathname) && url.searchParams.has("v");
+
+  if ((tabShell || versionedAsset) && !["reload", "no-store"].includes(request.cache)) {
+    const cache = caches.open(CACHE_VERSION);
+    const cached = cache.then(store => store.match(request));
+    const fresh = fetch(request, {cache:"no-cache"});
+    // Revalidate in the background even on hits. A warm tab can render before
+    // the network responds, and an explicit reload still uses the network.
+    event.waitUntil(fresh.then(async response => {
+      if (response.ok && !response.redirected &&
+          !/no-store|private/i.test(response.headers.get("Cache-Control") || "") &&
+          (!tabShell || /text\/html/i.test(response.headers.get("Content-Type") || ""))) {
+        const copy = response.clone();
+        await (await cache).put(request, copy);
+      }
+    }).catch(() => {}));
+    event.respondWith(cached.then(hit => hit || fresh).catch(async () => {
+      const fallback = tabShell && await caches.match("/");
+      return fallback || Response.error();
+    }));
+    return;
+  }
 
   if (request.mode === "navigate") {
     event.respondWith(
