@@ -103,6 +103,8 @@ const sectionMeta = {
     title: "Ventas"
   },
   profile: { title: "Mi perfil", description: "" },
+  billing: { title: "Datos de cobro", description: "" },
+  requests: { title: "Mis pedidos", description: "" },
   settings: {
     description: "Actualizá tu perfil, tu colegio y la zona usada para personalizar la experiencia.",
     title: "Ajustes"
@@ -111,10 +113,20 @@ const sectionMeta = {
 
 const toast = createToast();
 
-initPerfil();
+const profileViewStatus = document.getElementById("profile-view-status");
+initPerfil().catch(error => {
+  console.error("Error al cargar la sección de cuenta", error);
+  profileViewStatus.textContent = "No pudimos cargar esta sección. ";
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.textContent = "Reintentar";
+  retry.addEventListener("click", () => location.reload());
+  profileViewStatus.append(retry);
+});
 
 async function initPerfil() {
   hydrateViewState();
+  profileViewStatus.textContent = sectionMeta[state.currentSection].title + " · Cargando…";
   bindEvents();
 
   state.currentUser = await getCurrentUser(true);
@@ -141,6 +153,8 @@ async function initPerfil() {
   renderDashboard();
   renderSettingsForm();
   renderCurrentSection();
+  profileViewStatus.hidden = true;
+  document.getElementById("contenido").removeAttribute("data-loading-view");
 
   if (state.pendingNotice) {
     showToast(state.pendingNotice);
