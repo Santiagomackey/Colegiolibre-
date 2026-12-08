@@ -73,8 +73,18 @@
   gap: 16px clamp(12px, 2vw, 32px);
   margin: 0;
 }
+.materials-footer__links > div {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+.materials-footer__links { align-content: start; row-gap: 0; }
+@media (max-width: 650px) {
+  .materials-footer__links > div:nth-child(n+3) { margin-top: 16px; }
+}
 .materials-footer__links h2 { margin: 0 0 4px; font-size: 1rem; }
-.materials-footer__links a {
+.materials-footer__links :is(a, .school-footer-trigger) {
   display: flex;
   align-items: center;
   min-height: 30px;
@@ -102,7 +112,7 @@
 @media (max-width: 650px) {
   .materials-footer { width: calc(100% - 24px); border-radius: 20px; }
   .materials-footer__links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .materials-footer__links a { min-height: 44px; }
+  .materials-footer__links :is(a, .school-footer-trigger) { min-height: 44px; }
 }
 html[data-native-app] .materials-footer { display: none; }
 @media (display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay) {
