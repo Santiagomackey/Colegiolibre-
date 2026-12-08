@@ -200,11 +200,11 @@
       var button = document.createElement("button");
       button.type = "button";
       button.className = "ib-result";
-      button.innerHTML = "<strong></strong><small></small>";
+      button.innerHTML = "<strong></strong><small></small><small class='school-cue'></small>";
       button.querySelector("strong").textContent = school.official_name || school.name;
-      button.querySelector("small").textContent =
-        [school.address, school.city, school.province, school.cue && "CUE " + school.cue]
-          .filter(Boolean).join(" · ");
+      button.querySelector("small").textContent = [school.city, school.province, school.address]
+        .filter(Boolean).join(" · ");
+      button.querySelector(".school-cue").textContent = school.cue ? "CUE " + school.cue : "";
       button.addEventListener("click", function () { chooseSchool(school); });
       results.appendChild(button);
     });
