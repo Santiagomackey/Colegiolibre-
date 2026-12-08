@@ -1,5 +1,6 @@
 html.school-checkout-page { background: #fffefa; }
 .school-checkout-page .ib-shell { margin-bottom: 0; }
+.school-checkout-page .ib-footer { padding-bottom: 12px; }
 .school-application { width:min(100%,960px); margin:16px auto; color:#331e17; }
 .school-application .request-main { padding:clamp(18px,3vw,30px); background:#fbf8f4; border:1px solid #e0cdbd; border-radius:17px; }
 .school-application .request-heading { margin:0 0 24px; padding:0; }
