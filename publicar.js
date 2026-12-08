@@ -192,6 +192,15 @@ async function moderateSavedProduct(productId) {
   }
 }
 
+let trackedPublicationStart = false;
+function trackPublicationStart() {
+  if (!publishState.isEditMode && !trackedPublicationStart) {
+    trackedPublicationStart = Boolean(window.colegoCookies?.track("publication_started"));
+  }
+}
+form.addEventListener("input", trackPublicationStart);
+form.addEventListener("change", trackPublicationStart);
+
 function moderationMessage(result, isEditMode) {
   if (result?.decision === "approved") {
     return isEditMode
@@ -1338,6 +1347,7 @@ async function handleSubmit(event) {
       throw insertError;
     }
 
+    window.colegoCookies?.track("publication_completed");
     showToast("Producto recibido. Lo estamos revisando…");
     const moderationResult = await moderateSavedProduct(insertedProduct.id);
     publishState.hasCompleted = true;
