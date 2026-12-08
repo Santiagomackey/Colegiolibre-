@@ -49,7 +49,9 @@ html.school-checkout-page { background: #fffefa; }
 }
 #school-results .ib-result {
   display: grid;
-  justify-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: start;
+  justify-items: stretch;
   align-content: center;
   gap: 4px;
   width: 100%;
