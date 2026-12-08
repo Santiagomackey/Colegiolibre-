@@ -1,3 +1,8 @@
+if (!window.colegoCookies && !document.querySelector('script[src="/cookie-preferences.js"]')) {
+  const consentScript = document.createElement("script");
+  consentScript.src = "/cookie-preferences.js";
+  document.head.append(consentScript);
+}
 (() => {
  'use strict';
  if (window.Capacitor?.isNativePlatform?.() || window.navigator?.standalone === true) {
