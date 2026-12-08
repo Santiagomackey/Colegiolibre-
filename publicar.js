@@ -121,6 +121,7 @@ const pageHeading = document.querySelector("#publicar-titulo");
 const pageSubtitle = document.querySelector("#publicar-subtitulo");
 
 const imageSlots = [];
+let photoQueue = Promise.resolve();
 const publishParams = new URLSearchParams(window.location.search);
 const editProductId = publishParams.get("edit")?.trim() || "";
 const requestChat = editProductId ? null : publishParams.get("pedidoChat");
@@ -604,19 +605,20 @@ function bindUploadEvents() {
     );
 
     if (files.length) {
-      setImages(files);
+      queuePhotos(files);
     }
   });
 
   fileInput.addEventListener("change", () => {
     if (fileInput.files?.length) {
-      setImages(fileInput.files);
+      queuePhotos(Array.from(fileInput.files));
+      fileInput.value = "";
     }
   });
 
   cameraInput?.addEventListener("change", () => {
     if (cameraInput.files?.length) {
-      processCameraPhoto(cameraInput.files[0]);
+      queuePhotos([cameraInput.files[0]]);
       cameraInput.value = "";
     }
   });
@@ -626,7 +628,7 @@ function bindUploadEvents() {
     try {
       const nativePhoto = await window.colegioLibreNative?.takePhoto?.();
       if (nativePhoto instanceof File) {
-        await processCameraPhoto(nativePhoto);
+        await queuePhotos([nativePhoto]);
         return;
       }
       cameraInput.value = "";
@@ -640,8 +642,24 @@ function bindUploadEvents() {
     }
   });
 }
-async function processCameraPhoto(file) {
-  if (imageSlots.length >= 6) return showToast("Ya agregaste las 6 fotos.");
+function queuePhotos(files) {
+  photoQueue = photoQueue.then(async () => {
+    for (const file of files) {
+      if (imageSlots.length >= 6) {
+        showToast("Ya agregaste las 6 fotos.");
+        break;
+      }
+      if (!file.type.startsWith("image/")) {
+        showToast("Elegí un archivo de imagen.");
+        continue;
+      }
+      await processPhoto(file);
+    }
+  }).catch(() => showToast("No pudimos agregar la foto. Volvé a intentarlo."));
+  return photoQueue;
+}
+
+async function processPhoto(file) {
   if (bundleToggle.checked || (categorySelect.value && categorySelect.value !== "Libros")) {
     setImages([file]);
     return;
