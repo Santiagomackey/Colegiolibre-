@@ -307,3 +307,10 @@ html[data-native-app] .materials-footer { display: none; }
 
 .materials-request[hidden], .materials-show-more[hidden] { display:none !important; }
 .materials-show-more { align-self:flex-start; padding:8px 12px; color:var(--ink); background:white; border:1px solid #c5dadd; border-radius:20px; font:inherit; font-weight:600; cursor:pointer; }
+
+#materials-matches .match-copy { min-width: 0; flex: 1 1 12rem; }
+#materials-matches .match-badge { display: inline-block; margin: .35rem 0; padding: .18rem .55rem; border-radius: 1rem; background: #fff1cd; color: #62450c; font-weight: 650; }
+#materials-matches .match-badge--exact { background: #e7f1e8; color: #265037; }
+.match-editions { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,7rem),1fr)); gap: .35rem .8rem; margin: .25rem 0 .45rem; }
+.match-editions dt { font-size: .75rem; color: #65534a; }
+.match-editions dd { margin: 0; font-size: .875rem; overflow-wrap: anywhere; }
