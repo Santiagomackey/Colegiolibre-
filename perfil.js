@@ -8,7 +8,6 @@ const {
   formatPublishedDate,
   formatRating,
   formatResponseTime,
-  getCurrentProfile,
   getCurrentUser,
   getInitials,
   getProductFavoriteCount,
@@ -138,7 +137,9 @@ async function initPerfil() {
     return;
   }
 
-  const currentProfile = await getCurrentProfile(true);
+  const { data: currentProfile, error: profileError } = await window.colegioLibreSupabase
+    .from("profiles").select("school_code").eq("id", state.currentUser.id).maybeSingle();
+  if (profileError) throw profileError;
 
   if (!currentProfile?.school_code) {
     window.location.replace(
