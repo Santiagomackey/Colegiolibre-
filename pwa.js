@@ -16,7 +16,7 @@
     window.location.protocol === "capacitor:";
   const isHome = ["/", "/index", "/index.html", "/inicio-materiales.html"].includes(window.location.pathname);
   let installPrompt = null;
-  let refreshing = false;
+  let requestedUpdate = false;
   let installedHere = false;
 
   if (isStandalone) {
@@ -260,7 +260,9 @@
     document.body.appendChild(toast);
 
     toast.querySelector("#pwa-update-now").addEventListener("click", () => {
-      registration.waiting?.postMessage({ type: "SKIP_WAITING" });
+      if (!registration.waiting) return;
+      requestedUpdate = true;
+      registration.waiting.postMessage({ type: "SKIP_WAITING" });
     });
     toast.querySelector("#pwa-update-later").addEventListener("click", () => {
       toast.hidden = true;
@@ -312,8 +314,8 @@
     });
 
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (refreshing) return;
-      refreshing = true;
+      if (!requestedUpdate) return;
+      requestedUpdate = false;
       window.location.reload();
     });
   }
