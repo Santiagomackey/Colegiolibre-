@@ -53,6 +53,22 @@
     return "Sin límite de precio";
   }
 
+  function addBookComparison(copy, wanted, book) {
+    const normalize = value => String(value || "").replace(/[\s-]/g, "").toUpperCase();
+    const isbn = normalize(wanted.match_isbn);
+    const exact = !book?.bundle_contents && /^(?:\d{9}[\dX]|\d{13})$/.test(isbn) && isbn === normalize(book?.isbn);
+    copy.append(element("small", exact ? "ISBN exacto" : "Revisá la edición",
+      "match-badge" + (exact ? " match-badge--exact" : "")));
+    if (exact) return;
+    const editions = element("dl", "", "match-editions");
+    for (const [label, value] of [["Pedida", wanted.match_edition], ["Publicada", book?.book_edition]]) {
+      const field = element("div");
+      field.append(element("dt", label), element("dd", value || "Sin indicar"));
+      editions.append(field);
+    }
+    copy.append(editions);
+  }
+
   async function showMatches(item, button) {
     selectedButton = button;
     const selection = ++lastSelection;
@@ -66,13 +82,23 @@
         results.textContent = "Todavía no hay publicaciones compatibles con este pedido. ColeGo sigue buscando.";
         return;
       }
+      const matches = data.slice(0, 6);
+      const {data: books} = await client.from("products").select("id,category,isbn,book_edition,bundle_contents")
+        .in("id", matches.map(product => product.id));
+      if (selection !== lastSelection) return;
+      const metadata = new Map((books || []).map(book => [book.id, book]));
       results.replaceChildren(element("p", item.title, "materials-match-note"));
-      for (const product of data.slice(0, 6)) {
+      for (const product of matches) {
         const link = element("a", "", "materials-row");
         link.href = "/producto?id=" + encodeURIComponent(product.id);
-        const copy = element("span");
-        const details = [product.condition, product.exact_isbn ? "ISBN exacto" : ""].filter(Boolean).join(" · ");
-        copy.append(element("strong", product.title), element("span", details), element("small", "Ver publicación"));
+        const copy = element("div", "", "match-copy");
+        copy.append(element("strong", product.title));
+        const book = metadata.get(product.id);
+        if (book?.category === "Libros" || (!book && (item.category === "Libros" || item.match_isbn))) {
+          addBookComparison(copy, item, book);
+        }
+        if (product.condition) copy.append(element("small", product.condition));
+        copy.append(element("small", "Ver publicación"));
         const amount = element("strong", money.format(product.price), "materials-price");
         const label = item.min_price != null && product.price < item.min_price
           ? "Por debajo del rango"
@@ -128,7 +154,7 @@
     const items = [];
     const batchSize = 500;
     for (let offset = 0; ; offset += batchSize) {
-      const {data,error} = await client.from("wanted_posts").select("id,title,min_price,max_price,match_paused")
+      const {data,error} = await client.from("wanted_posts").select("id,title,min_price,max_price,match_paused,match_isbn,match_edition,category")
         .eq("user_id",user.id).eq("status","active").or("match_paused.is.null,match_paused.eq.false")
         .order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+batchSize-1);
       if (error) throw error;
