@@ -180,6 +180,17 @@
     },
     {
       "src": "^/(?:index(?:\\.html)?)?$",
+      "has": [
+        {
+          "type": "query",
+          "key": "onboarding",
+          "value": "1"
+        }
+      ],
+      "dest": "/index.html"
+    },
+    {
+      "src": "^/(?:index(?:\\.html)?)?$",
       "dest": "/inicio-materiales.html"
     },
     {
