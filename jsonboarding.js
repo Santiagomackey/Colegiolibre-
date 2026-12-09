@@ -77,8 +77,12 @@
       return { required: false, user: null };
     }
 
+    const requested = new URLSearchParams(location.search).get("onboarding") === "1";
+    const destination = getRequestedDestination(options);
+    const returnQuery = destination ? "next=" + encodeURIComponent(destination) : "";
     if (!user) {
       hideOnboarding();
+      if (requested) location.replace("/login" + (returnQuery ? "?" + returnQuery : ""));
       return { required: false, user: null };
     }
 
@@ -87,7 +91,7 @@
     if (!user.email_confirmed_at && !user.confirmed_at) {
       await client.auth.signOut();
       hideOnboarding();
-      window.location.replace("/login?verification=required");
+      window.location.replace("/login?verification=required" + (returnQuery ? "&" + returnQuery : ""));
       return { required: false, user: null };
     }
 
@@ -104,6 +108,7 @@
 
     if (profile?.school_code && !options.force) {
       hideOnboarding();
+      if (requested && destination && destination !== location.pathname + location.search) location.replace(destination);
       return { profile, required: false, user };
     }
 
