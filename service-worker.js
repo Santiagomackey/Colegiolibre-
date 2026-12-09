@@ -1,4 +1,4 @@
-const CACHE_VERSION = "colegiolibre-pwa-v107";
+const CACHE_VERSION = "colegiolibre-pwa-v108";
 const APP_SHELL = [
   "/",
   "/404.html",
@@ -90,6 +90,13 @@ self.addEventListener("notificationclick", (event) => {
   );
 });
 
+function offlinePage() {
+  return new Response('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ColeGo · Sin conexión</title><main style="font:1rem system-ui;margin:3rem auto;padding:1rem;max-width:30rem"><h1>Sin conexión</h1><p>Volvé a intentar cuando tengas conexión.</p><a href="">Reintentar</a></main></html>', {
+    status: 503,
+    headers: {"Content-Type":"text/html; charset=utf-8", "Cache-Control":"no-store"}
+  });
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -119,8 +126,7 @@ self.addEventListener("fetch", (event) => {
       }
     }).catch(() => {}));
     event.respondWith(cached.then(hit => hit || fresh).catch(async () => {
-      const fallback = tabShell && await caches.match("/");
-      return fallback || Response.error();
+      return tabShell ? offlinePage() : Response.error();
     }));
     return;
   }
@@ -137,7 +143,7 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(async () => {
           const cachedPage = await caches.match(request);
-          return cachedPage || caches.match("/");
+          return cachedPage || offlinePage();
         })
     );
     return;
