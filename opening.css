@@ -1,1 +1,4 @@
-#cl-opening{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;gap:20px;align-items:center;justify-content:center;background:#fff;color:#3b2722;pointer-events:none}#cl-opening img{width:min(65vw,280px);height:auto;animation:cl-appear .3s ease-out}#cl-opening span{font:500 13px/1.5 system-ui,sans-serif}@keyframes cl-appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#cl-opening img{animation:none}}
+#cl-opening { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: white; pointer-events: none; animation: coleGoOpeningTimeout 0s 2s forwards; }
+#cl-opening::before { content: ""; width: clamp(112px, 36vmin, 152px); aspect-ratio: 1; background: url("/images/colego-opening.svg") center / contain no-repeat; }
+#cl-opening > img, #cl-opening > span { display: none; }
+@keyframes coleGoOpeningTimeout { to { visibility: hidden; } }
