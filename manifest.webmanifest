@@ -8,7 +8,10 @@
   "start_url": "/?source=pwa",
   "scope": "/",
   "related_applications": [
-    { "platform": "webapp", "url": "/manifest.webmanifest?v=newcart-20261122" }
+    {
+      "platform": "webapp",
+      "url": "/manifest.webmanifest?v=newcart-20261122"
+    }
   ],
   "display": "standalone",
   "display_override": [
@@ -35,6 +38,12 @@
       "src": "/images/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/colego-launch-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ],
